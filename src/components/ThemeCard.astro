@@ -1,20 +1,28 @@
 ---
+import { icon as iconMarkup, type IconId } from '../lib/icons.ts';
+
 interface Props {
   href: string;
+  /** The theme's own icon from the pack (its slug), or `idovonal` for the full timeline. */
+  icon: IconId;
   title: string;
   /** Trusted HTML: inline Markdown rendered at build time. */
-  teaserHtml: string;
+  teaserHtml?: string;
   /** Shown under the teaser, e.g. „27 esemény”. */
   count?: string;
   class?: string;
 }
 
-// One theme as a single link: on the home page and at the end of each theme page.
-const { href, title, teaserHtml, count, class: className } = Astro.props;
+// One theme as a single link: icon, title, teaser and count (guide 2C–2E), or a compact row without the teaser.
+const { href, icon, title, teaserHtml, count, class: className } = Astro.props;
 ---
 
 <a class:list={['theme-card', className]} href={href}>
-  <span class="theme-card__title">{title}</span>
-  <span class="theme-card__teaser" set:html={teaserHtml} />
-  {count && <span class="theme-card__count">{count}</span>}
+  <span class="theme-card__icon" set:html={iconMarkup(icon)} />
+  <span class="theme-card__body">
+    <span class="theme-card__title">{title}</span>
+    {teaserHtml && <span class="theme-card__teaser" set:html={teaserHtml} />}
+    {count && <span class="theme-card__count">{count}</span>}
+  </span>
+  <span class="theme-card__arrow" set:html={iconMarkup('arrow-right')} />
 </a>

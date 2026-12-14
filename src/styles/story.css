@@ -86,7 +86,7 @@
 
 .ledger__subject {
   color: var(--d18-ink);
-  font-weight: 500;
+  font-weight: 400;
   border-top: 1px dashed var(--d18-rule);
 }
 
@@ -277,7 +277,7 @@
   padding: 0.6rem 1rem;
   list-style: none;
   cursor: pointer;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--d18-walnut);
 }
 
@@ -342,7 +342,7 @@
 
 .name-list th {
   font-size: 0.8125rem;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.04em;
   color: var(--d18-muted);
   border-bottom: 1px solid var(--d18-rule);

@@ -5,6 +5,7 @@ import EraOpener from '../../components/EraOpener.astro';
 import Legend from '../../components/Legend.astro';
 import MusicEntry from '../../components/MusicEntry.astro';
 import MusicPlayer from '../../components/MusicPlayer.astro';
+import ScopeInline from '../../components/ScopeInline.astro';
 import ScopeSlider from '../../components/ScopeSlider.astro';
 import TimelineClosing from '../../components/TimelineClosing.astro';
 import TimelineEraNav from '../../components/TimelineEraNav.astro';
@@ -16,6 +17,7 @@ import { musicImageMetadata } from '../../lib/images/music-images.ts';
 import { breadcrumbNode, buildingNode, imageNode, websiteNode } from '../../lib/seo/jsonld.ts';
 import { loadSiteData } from '../../lib/site-data.ts';
 import { SCOPES, scopeCounts } from '../../lib/timeline/scope.ts';
+import { iconSprite } from '../../lib/icons.ts';
 
 const { eras, events, music, site, themeData } = loadSiteData();
 const siteUrl = Astro.site!;
@@ -26,6 +28,7 @@ const description =
 // What the current scope shows; songs join the timeline from the Környék step.
 const viewCounts = scopeCounts(events);
 const songsShown = (scope: (typeof SCOPES)[number]) => (scope === 'house' ? 0 : music.length);
+const eraSpan = `${eras[0].id.split('-')[0]}–${eras.at(-1)!.id.split('-')[1]}`;
 
 const facadeImage = await getImage({ src: facade, width: 784, format: 'jpg' });
 const imageNodes = await Promise.all(
@@ -68,28 +71,45 @@ const jsonLd = [
   ...imageNodes,
   ...musicImageNodes,
 ];
+// The header follows guide 4A–4C. The era band sits between its two parts as a sibling of both, so it can stay
+// under the site header while the reader scrolls through the eras.
 ---
 
 <Base title={title} description={description} path={path} jsonLd={jsonLd}>
-  <header class="container timeline-intro">
-    <p class="kicker">{site.building.name}</p>
-    <h1>Teljes idővonal</h1>
-    <p class="timeline-intro__lead">{site.hero.arcNote}</p>
-    <p class="timeline-intro__count">{events.length} esemény és {music.length} dal</p>
+  <Fragment set:html={iconSprite()} />
+  <header class="container container--wide timeline-intro">
+    <TimelineSubnav entries={themeData.subnav} current="idovonal" />
+    <div class="timeline-intro__top">
+      <div class="timeline-intro__title">
+        <p class="kicker kicker--ruled">{site.building.name} · {eraSpan}</p>
+        <h1>Teljes idővonal</h1>
+        <p class="timeline-intro__lead">{site.hero.arcNote}</p>
+      </div>
+      <p class="timeline-intro__total">
+        <span class="kicker kicker--quiet">Teljes gyűjtemény</span>
+        <span class="timeline-intro__count">{events.length} esemény és {music.length} dal</span>
+      </p>
+    </div>
   </header>
-  <TimelineSubnav entries={themeData.subnav} current="idovonal" />
   <TimelineEraNav eras={eras} />
-  <Legend />
-  <p class="container timeline-view">
-    Most látható:{' '}
-    {
-      SCOPES.map((scope) => (
-        <span data-scope-count={scope}>
-          {viewCounts[scope]} esemény{songsShown(scope) > 0 && ` és ${songsShown(scope)} dal`}
+  <div class="container container--wide timeline-intro timeline-intro--bottom">
+    <div class="timeline-intro__scope">
+      <ScopeInline />
+      <p class="timeline-view">
+        <span class="kicker kicker--quiet">Jelenlegi nézet</span>
+        <span class="timeline-intro__count">
+          {
+            SCOPES.map((scope) => (
+              <span data-scope-count={scope}>
+                {viewCounts[scope]} esemény{songsShown(scope) > 0 && ` és ${songsShown(scope)} dal`}
+              </span>
+            ))
+          }
         </span>
-      ))
-    }
-  </p>
+      </p>
+    </div>
+    <Legend />
+  </div>
   <ScopeSlider />
   {
     eras.map((era, index) => (

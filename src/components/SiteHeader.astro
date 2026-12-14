@@ -1,4 +1,5 @@
 ---
+import { icon } from '../lib/icons.ts';
 import { GLOBAL_PAGES } from '../lib/nav/pages.ts';
 
 interface Props {
@@ -6,6 +7,7 @@ interface Props {
 }
 
 // Theme pages sit under /idovonal/: there Idővonal is marked as the parent section, not as the current page.
+// The Menü button carries both labels; base.css shows „Bezárás” while the popover is open (guide 6A).
 const { currentPath } = Astro.props;
 const isParent = (href: string) => href !== currentPath && href === '/idovonal/' && currentPath.startsWith(href);
 ---
@@ -17,7 +19,10 @@ const isParent = (href: string) => href !== currentPath && href === '/idovonal/'
       <span class="brand__name">Dembinszky utca 18.</span>
     </a>
     <nav aria-label="Fő navigáció">
-      <button class="menu-button" type="button" popovertarget="fomenu">Menü</button>
+      <button class="menu-button" type="button" popovertarget="fomenu">
+        <span class="menu-button__label menu-button__label--open">Menü<Fragment set:html={icon('menu')} /></span>
+        <span class="menu-button__label menu-button__label--close">Bezárás<Fragment set:html={icon('close')} /></span>
+      </button>
       <div class="site-menu" id="fomenu" popover>
         <ul class="site-nav">
           {
@@ -29,6 +34,7 @@ const isParent = (href: string) => href !== currentPath && href === '/idovonal/'
                   aria-current={currentPath === page.href ? 'page' : undefined}
                 >
                   {page.label}
+                  <Fragment set:html={icon('arrow-right')} />
                 </a>
               </li>
             ))

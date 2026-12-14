@@ -1,6 +1,6 @@
 ---
 import type { TimelineEvent } from '../lib/editorial/assemble.ts';
-import { CATEGORY_DISPLAY, CONFIDENCE_DISPLAY, icons } from '../lib/icons.ts';
+import { CATEGORY_DISPLAY, CONFIDENCE_DISPLAY, iconRef } from '../lib/icons.ts';
 import { archiveImageMetadata } from '../lib/images/archive-images.ts';
 import { isSitePath } from '../lib/timeline/inline-html.ts';
 import EvidenceFigure from './EvidenceFigure.astro';
@@ -13,6 +13,7 @@ interface Props {
   fullTimelineHref?: string;
 }
 
+// The labels and the title share .event__head, which gets the accent frame on direct arrival (guide 7C).
 // Source criticism sits in a closed native disclosure, after the figure and before the sources, which stay
 // visible (specs/015-source-criticism-disclosure/contracts/card-disclosure.md).
 const { event, headingLevel = 4, fullTimelineHref } = Astro.props;
@@ -47,19 +48,21 @@ const imageSource =
   </p>
   <span class="event__node" set:html={category.icon} />
   <article class="event__body" aria-labelledby={event.title ? titleId : undefined}>
-    <p class="event__meta kicker">
-      <span class="event__category">{category.label}</span>
-      {event.personSubtype && <span class="event__subtype">Személy</span>}
-      {
-        confidence && (
-          <span class="confidence">
-            <Fragment set:html={confidence.icon} />
-            {confidence.label}
-          </span>
-        )
-      }
-    </p>
-    {event.title && <Heading class="event__title" id={titleId}>{event.title}</Heading>}
+<div class="event__head">
+          <p class="event__meta kicker">
+        <span class="event__category">{category.label}</span>
+        {event.personSubtype && <span class="event__subtype">Személy</span>}
+        {
+          confidence && (
+            <span class="confidence">
+              <Fragment set:html={confidence.icon} />
+              {confidence.label}
+            </span>
+          )
+        }
+      </p>
+      {event.title && <Heading class="event__title" id={titleId}>{event.title}</Heading>}
+    </div>
     <p class="event__text" set:html={event.descriptionHtml} />
     {
       event.highlight && (
@@ -80,6 +83,7 @@ const imageSource =
           source={imageSource}
           kind={event.image.kind}
           widths={[480, 800, 1200]}
+          spriteIcons
           sizes="(min-width: 1060px) 736px, (min-width: 760px) 70vw, 90vw"
         />
       )
@@ -88,6 +92,8 @@ const imageSource =
       event.sourceCriticismHtml && (
         <details class="event__criticism">
           <summary class="event__criticism-toggle">
+            <span class="event__criticism-chevron event__criticism-chevron--closed" set:html={iconRef('chevron-down')} />
+            <span class="event__criticism-chevron event__criticism-chevron--open" set:html={iconRef('chevron-up')} />
             Forráskritika és pontosítások
             <span class="visually-hidden"> – {event.title ?? event.dateLabel}</span>
           </summary>
@@ -105,11 +111,14 @@ const imageSource =
           <span class="visually-hidden">Forrás:</span>
           {event.sources.map((source) =>
             isSitePath(source.url) ? (
-              <a href={source.url}>{source.label}</a>
+              <a href={source.url}>
+                {source.label}
+                <Fragment set:html={iconRef('arrow-right')} />
+              </a>
             ) : (
               <a href={source.url} rel="noopener noreferrer">
                 {source.label}
-                <Fragment set:html={icons.externalLink} />
+                <Fragment set:html={iconRef('arrow-up-right')} />
               </a>
             ),
           )}
@@ -121,9 +130,12 @@ const imageSource =
         <p class="event__more">
           <a href={fullTimelineHref}>
             A teljes idővonalon<span class="visually-hidden">: {event.title ?? event.dateLabel}</span>
+            <Fragment set:html={iconRef('arrow-right')} />
           </a>
-          {' · '}
-          <a href="#tema-eleje">A téma elejére</a>
+          <a href="#tema-eleje">
+            A téma elejére
+            <Fragment set:html={iconRef('arrow-up')} />
+          </a>
         </p>
       )
     }

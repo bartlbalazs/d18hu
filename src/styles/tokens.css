@@ -1,20 +1,23 @@
-/* Muted design colours derived from the facade photo (not paint reconstructions). */
+/* The graphic guide's palette (v5, note 7A) under the existing role names; the rest are derived from the
+   facade photo (not paint reconstructions). */
 :root {
-  --d18-paper: #f5f1e8;
-  --d18-paper-alt: #eee6d9;
-  --d18-paper-deep: #e7ddcc;
-  --d18-rule: #d2c3b1;
+  --d18-paper: #f8f5ed;
+  --d18-paper-alt: #f0ebdf;
+  --d18-paper-deep: #e8e0d0;
+  --d18-rule: #cfc4b2;
   --d18-sand: #a88968;
-  --d18-walnut: #594535;
-  --d18-ink: #292521;
+  --d18-walnut: #64422f;
+  --d18-walnut-dark: #4e3324;
+  --d18-accent: #904525;
+  --d18-ink: #30271f;
   --d18-muted: #675d53;
   --d18-slate: #5b6260;
 
-  --era-1: #eee6d9;
+  --era-1: #f0ebdf;
   --era-2: #e5dbc9;
   --era-3: #443b33;
   --era-4: #d7d4c9;
-  --era-3-ink: #f5f1e8;
+  --era-3-ink: #f8f5ed;
   --era-3-muted: #d9cfc2;
   /* Muted text on the darker light-toned opener surfaces (keeps WCAG AA). */
   --era-muted: #51483f;
@@ -25,9 +28,18 @@
   --area-node: #e4e3dc;
 
   --font-display: 'Cormorant Garamond', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
-  --font-text: 'Source Sans 3', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-text: 'Carlito', 'Calibri', 'Segoe UI', system-ui, -apple-system, sans-serif;
 
+  /* Type scale from the guide (7A): the first value at a 390px phone, the second at the 1150px content width.
+     Below 390px the hero shrinks with the screen (20vw), so „Dembinszky” still fits on one line at 320px. */
+  --step-hero: clamp(min(4.125rem, 20vw - 0.75rem), 2.81rem + 5.39vw, 6.6875rem);
+  --step-section: clamp(2rem, 1.74rem + 1.05vw, 2.5rem);
+
+  --content-width: 1150px;
   --reading-width: 1060px;
+  --target-min: 44px;
+  --icon-control: 24px;
+  --icon-theme: 34px;
   --gutter: clamp(16px, 4vw, 40px);
   --date-col: 145px;
   --axis-col: 38px;
@@ -37,68 +49,74 @@
 }
 
 /* Each face: a Hungarian-text subset of Fontsource "latin" + a tiny "hu" supplement (Ő ő Ű ű);
-   see scripts/subset-fonts.sh. Only these weights exist: display 500 (+italic), text 400/600. */
+   see scripts/subset-fonts.sh. Only these weights exist: display 400 (+italic), text 400/700. */
 @font-face {
   font-family: 'Cormorant Garamond';
   font-style: normal;
-  font-weight: 500;
+  font-weight: 400;
   font-display: swap;
-  src: url('../fonts/cormorant-garamond-latin-500-normal.woff2') format('woff2');
+  src: url('../fonts/cormorant-garamond-latin-400-normal.woff2') format('woff2');
   unicode-range: U+0020-007E, U+00A0-00FF, U+2010-2027, U+2030-203A, U+20AC;
 }
 @font-face {
   font-family: 'Cormorant Garamond';
   font-style: normal;
-  font-weight: 500;
+  font-weight: 400;
   font-display: swap;
-  src: url('../fonts/cormorant-garamond-hu-500-normal.woff2') format('woff2');
+  src: url('../fonts/cormorant-garamond-hu-400-normal.woff2') format('woff2');
   unicode-range: U+0150-0151, U+0170-0171;
 }
 @font-face {
   font-family: 'Cormorant Garamond';
   font-style: italic;
-  font-weight: 500;
+  font-weight: 400;
   font-display: swap;
-  src: url('../fonts/cormorant-garamond-latin-500-italic.woff2') format('woff2');
+  src: url('../fonts/cormorant-garamond-latin-400-italic.woff2') format('woff2');
   unicode-range: U+0020-007E, U+00A0-00FF, U+2010-2027, U+2030-203A, U+20AC;
 }
 @font-face {
   font-family: 'Cormorant Garamond';
   font-style: italic;
-  font-weight: 500;
+  font-weight: 400;
   font-display: swap;
-  src: url('../fonts/cormorant-garamond-hu-500-italic.woff2') format('woff2');
+  src: url('../fonts/cormorant-garamond-hu-400-italic.woff2') format('woff2');
   unicode-range: U+0150-0151, U+0170-0171;
 }
 @font-face {
-  font-family: 'Source Sans 3';
+  font-family: 'Carlito';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('../fonts/source-sans-3-latin-400-normal.woff2') format('woff2');
+  src: url('../fonts/carlito-latin-400-normal.woff2') format('woff2');
   unicode-range: U+0020-007E, U+00A0-00FF, U+2010-2027, U+2030-203A, U+20AC;
 }
 @font-face {
-  font-family: 'Source Sans 3';
+  font-family: 'Carlito';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('../fonts/source-sans-3-hu-400-normal.woff2') format('woff2');
+  src: url('../fonts/carlito-hu-400-normal.woff2') format('woff2');
   unicode-range: U+0150-0151, U+0170-0171;
 }
 @font-face {
-  font-family: 'Source Sans 3';
+  font-family: 'Carlito';
   font-style: normal;
-  font-weight: 600;
+  font-weight: 700;
   font-display: swap;
-  src: url('../fonts/source-sans-3-latin-600-normal.woff2') format('woff2');
+  src: url('../fonts/carlito-latin-700-normal.woff2') format('woff2');
   unicode-range: U+0020-007E, U+00A0-00FF, U+2010-2027, U+2030-203A, U+20AC;
 }
 @font-face {
-  font-family: 'Source Sans 3';
+  font-family: 'Carlito';
   font-style: normal;
-  font-weight: 600;
+  font-weight: 700;
   font-display: swap;
-  src: url('../fonts/source-sans-3-hu-600-normal.woff2') format('woff2');
+  src: url('../fonts/carlito-hu-700-normal.woff2') format('woff2');
   unicode-range: U+0150-0151, U+0170-0171;
+}
+
+@media (min-width: 940px) {
+  :root {
+    --icon-theme: 37px;
+  }
 }

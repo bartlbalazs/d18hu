@@ -1,5 +1,5 @@
 ---
-import { icons } from '../lib/icons.ts';
+import { icon } from '../lib/icons.ts';
 
 // One shell for the whole page, filled and shown by music-player.ts on the first „Meghallgatom” press.
 // The YouTube iframe is created only then; until that press the page makes no request to YouTube.
@@ -9,7 +9,7 @@ import { icons } from '../lib/icons.ts';
   <div class="music-player__inner">
     <div class="music-player__info">
       <p class="music-player__meta">
-        <span class="music-player__icon" set:html={icons.music} />
+        <span class="music-player__icon" set:html={icon('zene')} />
         <span class="music-player__year" data-music-player-year></span>
         <span class="music-player__category"><span aria-hidden="true">· </span>Mit hallgatott Budapest?</span>
       </p>
@@ -21,11 +21,11 @@ import { icons } from '../lib/icons.ts';
     <p class="music-player__error" data-music-player-error hidden>Ez a felvétel jelenleg nem játszható le itt.</p>
     <div class="music-player__controls">
       <button type="button" class="music-player__button music-player__toggle" data-music-toggle>
-        <span class="music-player__play-icon" set:html={icons.play} />
-        <span class="music-player__pause-icon" set:html={icons.pause} />
+        <span class="music-player__play-icon" set:html={icon('play')} />
+        <span class="music-player__pause-icon" set:html={icon('pause')} />
       </button>
       <button type="button" class="music-player__button music-player__jump" data-music-jump>
-        <Fragment set:html={icons.arrowUp} />
+        <Fragment set:html={icon('arrow-up')} />
         <span class="music-player__jump-long">Ugrás a dalhoz</span>
         <span class="music-player__jump-short">Idővonal</span>
         <span class="visually-hidden" data-music-jump-target></span>
@@ -38,7 +38,8 @@ import { icons } from '../lib/icons.ts';
         target="_blank"
         rel="noopener noreferrer"
       >
-        YouTube <span aria-hidden="true">↗</span>
+        YouTube
+        <Fragment set:html={icon('arrow-up-right')} />
       </a>
       <button
         type="button"
@@ -46,7 +47,7 @@ import { icons } from '../lib/icons.ts';
         data-music-close
         aria-label="Zenelejátszó bezárása"
       >
-        <Fragment set:html={icons.close} />
+        <Fragment set:html={icon('close')} />
       </button>
     </div>
   </div>

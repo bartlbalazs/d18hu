@@ -1,6 +1,7 @@
 ---
 import type { Theme } from '../lib/themes/build.ts';
 import { FULL_TIMELINE_HREF } from '../lib/themes/build.ts';
+import { icon } from '../lib/icons.ts';
 import ThemeCard from './ThemeCard.astro';
 
 interface Props {
@@ -8,20 +9,23 @@ interface Props {
   themes: Theme[];
 }
 
+// Guide 5E: the two related themes as rows with their icons, then the way back to the full timeline.
 const { theme, themes } = Astro.props;
 const related = theme.relatedThemes.map((slug) => themes.find((item) => item.slug === slug)!);
 ---
 
-<section class="container theme-footer" aria-labelledby="tovabbi-temak">
+<section class="container container--wide theme-footer" aria-labelledby="tovabbi-temak">
   <h2 id="tovabbi-temak">További témák</h2>
   <ul class="theme-cards">
     {
       related.map((item) => (
         <li>
-          <ThemeCard href={item.href} title={item.title} teaserHtml={item.teaserHtml} />
+          <ThemeCard href={item.href} icon={item.slug} title={item.title} />
         </li>
       ))
     }
   </ul>
-  <p class="theme-footer__all"><a href={FULL_TIMELINE_HREF}>Teljes idővonal</a></p>
+  <p class="theme-footer__all">
+    <a class="icon-link" href={FULL_TIMELINE_HREF}><Fragment set:html={icon('arrow-left')} />Teljes idővonal</a>
+  </p>
 </section>

@@ -1,8 +1,9 @@
-/* Home page only (imported by src/pages/index.astro). Mobile first: one column, two from 940px. */
+/* Home page only (imported by src/pages/index.astro), after guide chapters 01–03.
+   Mobile first: one column, two from 940px. */
 
-/* ---------- Opening: the house and its authorship question ---------- */
+/* ---------- Opening: the house and its authorship question (guide 1A–1D) ---------- */
 .home-opening {
-  padding-block: 2rem 2.5rem;
+  padding-block: 1.75rem 2.5rem;
 }
 
 .home-opening__grid {
@@ -11,8 +12,9 @@
 }
 
 .home-title {
-  font-size: clamp(3rem, 12vw, 5.2rem);
-  margin-block: 0.5rem 1.75rem;
+  font-size: var(--step-hero);
+  line-height: 0.98;
+  margin-block: 0.6rem 1.75rem;
 }
 
 .home-title em {
@@ -21,14 +23,9 @@
   color: var(--d18-walnut);
 }
 
-.home-opening__kicker {
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--d18-rule);
-}
-
 .home-opening__title {
-  font-size: clamp(1.9rem, 6vw, 2.6rem);
-  margin-block: 0.35rem 0.85rem;
+  font-size: var(--step-section);
+  margin-block: 0.5rem 0.75rem;
 }
 
 .home-opening__teaser {
@@ -39,50 +36,26 @@
   margin-top: 1.5rem;
 }
 
-/* The page's one prominent button. */
-.home-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 48px;
-  padding: 0.6rem 1.2rem;
-  border-radius: 2px;
-  background: var(--d18-walnut);
-  color: var(--d18-paper);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.home-button:hover {
-  background: var(--d18-ink);
-  color: var(--d18-paper);
-}
-
 .home-quicklinks {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 0.6rem;
-  margin-top: 0.75rem;
+  gap: 0 0.75rem;
+  margin-top: 0.5rem;
   color: var(--d18-muted);
+  font-size: 0.9375rem;
 }
 
-.home-quicklinks a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
+.home-quicklinks .icon-link {
+  color: var(--d18-ink);
 }
 
-/* One image pair: the façade, with the plan detail laid over its lower left corner. The plan is never
-   cropped, so the whole stamp shows. One caption names both. */
-.home-pair {
-  margin: 0;
-}
-
+/* The façade with the plan detail laid over its lower-left corner as a slightly tilted paper print.
+   The plan is never cropped, so the whole stamp and signature show. */
 .home-pair__images {
   position: relative;
   display: grid;
-  gap: 0.75rem;
+  gap: 1rem;
 }
 
 .home-pair img {
@@ -92,50 +65,99 @@
 }
 
 .home-pair__facade {
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 4 / 3;
   object-fit: cover;
   object-position: 50% 30%;
-  filter: saturate(0.85);
 }
 
-.home-pair__plan {
+.home-print {
+  margin: 0;
+  padding: 0.5rem 0.5rem 0.35rem;
+  background: var(--d18-paper);
   border: 1px solid var(--d18-rule);
-  background: var(--d18-paper-deep);
-  box-shadow: 0 10px 24px -14px rgb(41 37 33 / 45%);
+  box-shadow: 0 14px 28px -16px rgb(48 39 31 / 55%);
+  rotate: -2.5deg;
 }
 
-.home-pair figcaption {
-  display: grid;
-  gap: 0.35rem;
-  margin-top: 0.6rem;
-  font-size: 0.875rem;
-  line-height: 1.45;
+.home-print__caption {
+  padding-top: 0.3rem;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-style: italic;
+  text-align: center;
   color: var(--d18-muted);
+}
+
+.home-pair__credits {
+  display: grid;
+  gap: 0.2rem;
+  margin-top: 0.75rem;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--d18-muted);
+}
+
+.home-pair__credit {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+}
+
+.home-pair__credit + .home-pair__credit {
+  justify-content: flex-end;
 }
 
 /* Overlap only where both images stay large enough to read; narrow screens and large text stack them. */
 @media (min-width: 22.5em) {
   .home-pair__images {
-    gap: 0;
+    padding-bottom: 2.5rem;
   }
 
-  .home-pair__plan {
+  .home-print {
     position: absolute;
-    left: -0.5rem;
-    bottom: 1rem;
-    width: 72%;
+    left: 0.25rem;
+    bottom: 0;
+    width: 74%;
   }
 }
 
-/* ---------- Sections ---------- */
-.home-section {
-  padding-block: 2.5rem 0.5rem;
-  border-top: 1px solid var(--d18-rule);
+/* ---------- Framed panels: stories, themes, articles (guide 2A–2E, 3A) ---------- */
+.home-panels {
+  display: grid;
+  gap: 1.5rem;
+  padding-top: 1rem;
 }
 
-.home-section h2 {
-  font-size: clamp(1.8rem, 5vw, 2.3rem);
-  margin-bottom: 1.25rem;
+.home-panel {
+  padding: 1.5rem 1.25rem 1.25rem;
+  border: 1px solid var(--d18-rule);
+  background: var(--d18-paper);
+}
+
+.home-panel--themes {
+  background: var(--d18-paper-alt);
+}
+
+.home-panel--articles {
+  margin-top: 1.5rem;
+}
+
+.home-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 1.5rem;
+}
+
+.home-panel__title {
+  font-size: var(--step-section);
+  margin-bottom: 1rem;
+}
+
+.home-panel__title em {
+  color: var(--d18-walnut);
 }
 
 .home-stories,
@@ -145,50 +167,131 @@
   list-style: none;
 }
 
-/* Each row is one link: date and title read together. */
+/* Each story row is one link: the date, the title and the arrow read together. */
 .home-story {
   display: grid;
-  gap: 0.15rem;
-  padding-block: 0.85rem;
-  border-bottom: 1px solid var(--d18-rule);
-  color: var(--d18-ink);
-  text-decoration: none;
-}
-
-.home-stories li:first-child .home-story {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.15rem 1rem;
+  min-height: var(--target-min);
+  padding-block: 0.75rem;
   border-top: 1px solid var(--d18-rule);
-}
-
-/* The next section's top rule closes the list. */
-.home-stories li:last-child .home-story,
-.home-articles li:last-child .home-article {
-  display: grid;
-  gap: 0.1rem;
-  padding-block: 0.8rem;
-  border-bottom: 1px solid var(--d18-rule);
   color: var(--d18-ink);
   text-decoration: none;
+}
+
+.home-story__date {
+  grid-column: 1;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--d18-accent);
+  font-variant-numeric: lining-nums;
+}
+
+.home-story__title {
+  grid-column: 1;
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  line-height: 1.2;
+}
+
+.home-story .icon {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--d18-walnut);
+}
+
+.home-story:hover .home-story__title {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+/* Background articles: on a phone a compact row (small image, title and question, arrow). */
+.home-articles {
+  display: grid;
+  gap: 1rem;
+}
+
+.home-article {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.2rem 1rem;
+  color: var(--d18-ink);
+  text-decoration: none;
+}
+
+.home-article picture {
+  grid-row: 1 / span 2;
+}
+
+.home-article__image {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  object-position: 50% 25%;
+  background: var(--d18-paper-deep);
 }
 
 .home-article__title {
-  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  line-height: 1.1;
+}
+
+.home-article__title .icon {
+  width: 1.25rem;
+  height: 1.25rem;
   color: var(--d18-walnut);
+}
+
+.home-article__teaser {
+  align-self: start;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  color: var(--d18-muted);
 }
 
 .home-article:hover .home-article__title {
   text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
 }
 
-.home-article__teaser {
+/* ---------- Closing band (guide 3B) ---------- */
+.home-closing {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+  padding: 1.5rem 1.25rem;
+  border: 1px solid var(--d18-rule);
+  border-bottom: 0;
+}
+
+.home-closing h2 {
+  font-size: 1.9rem;
+  margin-bottom: 0.4rem;
+}
+
+.home-closing p {
+  max-width: 52ch;
   color: var(--d18-muted);
 }
 
-.home-sources p {
-  max-width: 62ch;
+.home-closing .icon-link {
+  margin-top: 0.25rem;
 }
 
-.home-sources p + p {
-  margin-top: 0.75rem;
+/* The closing band sits directly on the dark footer, as one block. */
+main:has(.home-closing) + .site-footer {
+  margin-top: 0;
 }
 
 @media (min-width: 940px) {
@@ -197,13 +300,70 @@
   }
 
   .home-opening__grid {
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: start;
-    gap: 3rem;
+    gap: 3.5rem;
   }
 
-  .home-pair__plan {
-    left: -2.5rem;
-    width: 78%;
+  .home-pair__images {
+    padding-bottom: 0;
+  }
+
+  .home-pair__facade {
+    aspect-ratio: 5 / 6;
+  }
+
+  .home-print {
+    left: -2.75rem;
+    bottom: -1.5rem;
+    width: 72%;
+  }
+
+  .home-pair__credits {
+    margin-top: 2.25rem;
+  }
+
+  .home-panel {
+    padding: 2rem 2rem 1.5rem;
+  }
+
+  .home-panel--stories .home-story {
+    grid-template-columns: 7.5rem minmax(0, 1fr) auto;
+  }
+
+  .home-panel--stories .home-story__date,
+  .home-panel--stories .home-story__title {
+    grid-column: auto;
+  }
+
+  .home-panel--stories .home-story .icon {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  /* Four equal cards with the same image ratio. */
+  .home-articles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+
+  .home-article {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .home-article picture {
+    grid-row: auto;
+  }
+
+  .home-article__image {
+    aspect-ratio: 4 / 3;
+    margin-bottom: 0.75rem;
+  }
+
+  .home-closing {
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    padding: 2rem;
   }
 }

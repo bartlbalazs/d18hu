@@ -1,5 +1,5 @@
 ---
-import { CATEGORY_DISPLAY, CONFIDENCE_DISPLAY, icons } from '../lib/icons.ts';
+import { CATEGORY_DISPLAY, CONFIDENCE_DISPLAY, iconRef } from '../lib/icons.ts';
 
 const categoryExplanations = {
   house: 'Maga az épület és a címe. A „Személy” jelölésű sorok a házhoz kötődő emberek máshol zajló történetei.',
@@ -9,10 +9,14 @@ const categoryExplanations = {
 } as const;
 ---
 
-<section class="container legend" aria-label="Jelmagyarázat">
+<section class="legend" aria-label="Jelmagyarázat">
   <p class="legend__short">Az ikonok a történet léptékét és az állítások bizonyosságát jelzik.</p>
   <details class="legend__details" id="jelmagyarazat">
-    <summary class="legend__toggle"><h2 class="legend__title">Jelmagyarázat</h2></summary>
+    <summary class="legend__toggle">
+      <span class="legend__chevron legend__chevron--closed" set:html={iconRef('chevron-down')} />
+      <span class="legend__chevron legend__chevron--open" set:html={iconRef('chevron-up')} />
+      <h2 class="legend__title">Jelmagyarázat</h2>
+    </summary>
     <div class="legend__body">
   <div class="legend__group">
     <h3>A történet léptékei</h3>
@@ -57,7 +61,7 @@ const categoryExplanations = {
     <h3>Mit hallgatott Budapest?</h3>
     <ul class="legend__list">
       <li class="legend__item">
-        <span class="legend__icon legend__icon--music" set:html={icons.music} />
+        <span class="legend__icon legend__icon--music" set:html={iconRef('zene')} />
         <span>
           Rövid zenei kitérő: egy dal, amelyet a korszak Budapestje hallhatott. Nem azt jelenti, hogy a 18-as ház
           lakói bizonyosan ezt hallgatták.

@@ -14,9 +14,10 @@ import {
 import type { Category } from '../lib/timeline/types.ts';
 
 const panel = document.getElementById('ido-latomezo');
-const range = panel?.querySelector<HTMLInputElement>('.scope__range');
+// The floating panel's range and the inline one in the header (ScopeInline.astro): one scope, every range in step.
+const ranges = [...document.querySelectorAll<HTMLInputElement>('.scope__range')];
 
-if (panel && range) {
+if (panel && ranges.length > 0) {
   const root = document.documentElement;
   const status = panel.querySelector<HTMLElement>('[data-scope-status]');
   const events = [...document.querySelectorAll<HTMLElement>('.event')];
@@ -49,8 +50,10 @@ if (panel && range) {
   };
 
   const syncRange = () => {
-    range.value = String(SCOPES.indexOf(current));
-    range.setAttribute('aria-valuetext', SCOPE_LABELS[current]);
+    for (const range of ranges) {
+      range.value = String(SCOPES.indexOf(current));
+      range.setAttribute('aria-valuetext', SCOPE_LABELS[current]);
+    }
   };
 
   // The first event still below the sticky header is what the reader is looking at.
@@ -87,12 +90,16 @@ if (panel && range) {
     }
   };
 
-  range.addEventListener('input', () => apply(SCOPES[Number(range.value)], { announce: true }));
+  for (const range of ranges) {
+    range.addEventListener('input', () => apply(SCOPES[Number(range.value)], { announce: true }));
+  }
 
-  panel.querySelector('.scope__ticks')?.addEventListener('click', (event) => {
-    const tick = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-scope-step]') : null;
-    if (tick) apply(SCOPES[Number(tick.dataset.scopeStep)], { announce: true });
-  });
+  for (const ticks of document.querySelectorAll('.scope__ticks')) {
+    ticks.addEventListener('click', (event) => {
+      const tick = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-scope-step]') : null;
+      if (tick) apply(SCOPES[Number(tick.dataset.scopeStep)], { announce: true });
+    });
+  }
 
   // Old links and theme cards land here. The browser can't scroll to a hidden event, so widen just enough to
   // show it, for this visit only: the reader's saved setting stays. Then bring the title into view and focus it.

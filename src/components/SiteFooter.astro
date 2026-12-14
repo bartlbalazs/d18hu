@@ -5,15 +5,16 @@ interface Props {
   analytics?: boolean;
 }
 
+// Guide 3B: one dark band with the D18 mark, the six pages and, in release builds, the statistics settings.
 const { analytics = false } = Astro.props;
 ---
 
 <footer class="site-footer">
   <div class="container site-footer__inner">
-    <div>
-      <p class="site-footer__title">Dembinszky utca 18.</p>
-      <p>Egy erzsébetvárosi bérház története</p>
-    </div>
+    <a class="brand brand--footer" href="/" aria-label="Dembinszky utca 18. – kezdőlap">
+      <span class="brand__mark">D18</span>
+      <span class="brand__name">Dembinszky utca 18.</span>
+    </a>
     <nav aria-label="Lábléc">
       <ul>
         {
@@ -27,7 +28,7 @@ const { analytics = false } = Astro.props;
           analytics && (
             <li>
               <button type="button" class="footer-link" data-consent-settings hidden>
-                Statisztika beállításai
+                Statisztikai beállítások
               </button>
             </li>
           )

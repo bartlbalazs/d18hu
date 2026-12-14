@@ -1,0 +1,32 @@
+---
+import { DEFAULT_SCOPE, SCOPE_LABELS, SCOPES } from '../lib/timeline/scope.ts';
+
+// The scale inline in the /idovonal/ header (guide 4C). ScopeSlider.astro, rendered after it, holds the floating
+// panel, the inline script that sets the starting scope and timeline-scope.ts, which keeps every range in step.
+// Without JS it stays hidden, like the panel, and every event shows.
+---
+
+<div class="scope-inline">
+  <p class="kicker kicker--quiet scope-inline__label" id="ido-leptek">Lépték</p>
+  <div class="scope-inline__control">
+    <input
+      class="scope__range"
+      type="range"
+      min="0"
+      max="3"
+      step="1"
+      value={SCOPES.indexOf(DEFAULT_SCOPE)}
+      aria-labelledby="ido-leptek"
+      aria-valuetext={SCOPE_LABELS[DEFAULT_SCOPE]}
+    />
+    <div class="scope__ticks" aria-hidden="true">
+      {
+        SCOPES.map((scope, index) => (
+          <span class={`scope__tick scope__tick--${scope}`} data-scope-step={index}>
+            {SCOPE_LABELS[scope]}
+          </span>
+        ))
+      }
+    </div>
+  </div>
+</div>

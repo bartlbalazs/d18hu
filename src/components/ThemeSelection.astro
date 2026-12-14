@@ -19,7 +19,7 @@ const groups = theme.eras.map((era) => ({
 const fullTimelineHref = (id: string) => `${FULL_TIMELINE_HREF}#${id}`;
 ---
 
-<section class="container theme-selection" aria-label="A válogatás eseményei">
+<section class="container container--wide theme-selection" aria-label="A válogatás eseményei">
   {
     groups.map(({ era, items }, index) => (
       <>

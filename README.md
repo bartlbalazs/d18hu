@@ -333,12 +333,27 @@ offering correction or removal, linked to the impresszum contact address.
 ### Layout and design
 
 The look is code, not content: components in `src/components/`, styles in `src/styles/`
-(colours and fonts in `tokens.css`).
+(colours and fonts in `tokens.css`). It follows the owner's visual guide (5th version,
+14 December 2026; see `specs/018-visual-design-guide/`).
+
+- **Design tokens** (`src/styles/tokens.css`): the palette (paper `#F8F5ED`, highlight
+  `#F0EBDF`, rule `#CFC4B2`, ink `#30271F`, accent `#904525`, button `#64422F`), the type scale,
+  the 1150 px content width, the 44 px target size and the icon sizes. Shared patterns built on
+  them, such as the primary button, kickers and icon links, are in `base.css`.
+- **Fonts**: Cormorant Garamond 400 (normal and italic) for titles and Carlito 400/700 for text,
+  subset to Latin and Hungarian WOFF2 files in `src/fonts/` (about 72 KB together). Carlito is
+  subset with `--no-hinting`. `pnpm fonts:subset` regenerates them from the pinned
+  `@fontsource` packages.
+- **Icons**: the guide's icon pack is in `src/icons/` (one SVG per theme and control; see its
+  README). `src/lib/icons.ts` inlines them into the HTML with `icon(id)`, as decorative
+  `currentColor` drawings. The scope and certainty marks the pack has no drawing for (house, area,
+  Hungary, world, probable, hypothesis) and the player's pause still come from `lucide-static`.
 
 The top menu (`src/components/SiteHeader.astro`) has six links, read with the footer's from
 `src/lib/nav/pages.ts`: Idővonal, Épület, Építők, Lakók, Névadó and Impresszum. It is one row
 from 940 px wide. On narrower screens the header shows a **Menü** button that opens the same
-links as a panel. It is a native HTML popover, so it works without JavaScript.
+links as a panel and reads **Bezárás** while it is open. It is a native HTML popover, so it
+works without JavaScript.
 `src/scripts/site-menu.ts` closes the panel after a link is chosen. On theme pages Idővonal is
 marked as the parent section.
 
@@ -351,7 +366,8 @@ The full timeline and the theme pages share a local menu, „Az idővonal témá
 
 The full timeline has a slider, „Milyen messzire nézzünk a háztól?”, with four cumulative
 steps: Ház, Környék, Magyarország and Világ. Each step also shows the narrower ones, and the page
-opens at Környék. From 1100 px wide it is a panel beside a narrower timeline, hidden over the
+opens at Környék. The page header repeats it as the „Lépték” scale (`src/components/ScopeInline.astro`),
+and the two move together. From 1100 px wide the slider is a panel beside a narrower timeline, hidden over the
 chapter openers. Below 1100 px it opens from a round button in the lower right corner. A link to
 a hidden event widens the view to show it, without changing the saved setting. Without JavaScript every event shows and there is no
 slider. The setting is remembered (`localStorage` key `d18-idovonal`) only after the visitor
@@ -429,7 +445,7 @@ choose **Roll back**. It takes about a minute.
 Visitor statistics go to a Google Analytics 4 property, and only for visitors who accept the
 notice at the bottom of the page ("Elfogadom"). Before a choice, after "Nem kérem", with a
 browser Do Not Track / Global Privacy Control signal, or without JavaScript, nothing is loaded
-from Google and no cookie is set. "Statisztika beállításai" in the footer changes the choice; the
+from Google and no cookie is set. "Statisztikai beállítások" in the footer changes the choice; the
 Impresszum explains the data processing (Adatkezelés). Accepting also lets the home page remember
 the timeline slider setting in the browser; withdrawing deletes it.
 
@@ -480,6 +496,7 @@ src/assets/archive/      downloaded archive images + manifest.json (committed)
 src/assets/music/        archive images for the music cards, added by hand, with sources.yaml provenance (committed)
 src/assets/pages/        story page images (committed); lakok/ and epulet/ hold the page's source images
 src/fonts/               subset WOFF2 fonts + licences (committed)
+src/icons/               the visual guide's icon pack (SVG, committed)
 tests/unit/, tests/site/ Vitest suites
 specs/                   Spec Kit feature spec, plan, research, data model, contracts
 .specify/, .claude/      Spec Kit configuration and commands

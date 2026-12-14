@@ -163,19 +163,17 @@ if (player) {
   };
 
   // The button's name is its visible label plus the song title (hidden text in MusicEntry.astro),
-  // so speech input can use the words on screen.
+  // so speech input can use the words on screen. data-state swaps the play icon for pause (timeline.css).
   const cardLabel = (isCurrent: boolean) => {
-    if (!isCurrent || state === 'idle' || state === 'failed') return { symbol: '▷', text: 'Meghallgatom' };
-    if (state === 'paused') return { symbol: '▷', text: 'Folytatás', buttonState: 'paused' };
-    return { symbol: '♫', text: 'Most szól', buttonState: 'playing' };
+    if (!isCurrent || state === 'idle' || state === 'failed') return { text: 'Meghallgatom' };
+    if (state === 'paused') return { text: 'Folytatás', buttonState: 'paused' };
+    return { text: 'Most szól', buttonState: 'playing' };
   };
 
   const renderCard = (button: HTMLButtonElement) => {
     const isCurrent = current?.button === button;
-    const { symbol, text, buttonState } = cardLabel(isCurrent);
-    const symbolElement = button.querySelector('.music__play-symbol');
+    const { text, buttonState } = cardLabel(isCurrent);
     const labelElement = button.querySelector('.music__play-label');
-    if (symbolElement) symbolElement.textContent = symbol;
     if (labelElement) labelElement.textContent = text;
     if (buttonState) button.dataset.state = buttonState;
     else delete button.dataset.state;

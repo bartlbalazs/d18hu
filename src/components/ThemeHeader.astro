@@ -1,30 +1,38 @@
 ---
+import { icon } from '../lib/icons.ts';
 import { globalPage } from '../lib/nav/pages.ts';
-import type { Theme } from '../lib/themes/build.ts';
+import type { SubnavEntry, Theme } from '../lib/themes/build.ts';
+import TimelineSubnav from './TimelineSubnav.astro';
 
 interface Props {
   theme: Theme;
+  subnav: SubnavEntry[];
 }
 
-// The top of a theme page; the cards' „A téma elejére” links return here.
-const { theme } = Astro.props;
+// The framed top of a theme page (guide 5A): the subnav, the kicker with the count, the title, the intro and
+// the related articles. The cards' „A téma elejére” links return here.
+const { theme, subnav } = Astro.props;
+const count = `${theme.count} ${theme.kind === 'music' ? 'dal' : 'esemény'}`;
 ---
 
-<header class="container theme-header" id="tema-eleje">
-  <p class="kicker">Az idővonal témái</p>
-  <h1>{theme.title}</h1>
-  <p class="theme-header__intro" set:html={theme.introHtml} />
-  <p class="theme-header__related">
-    <span class="theme-header__related-label">
-      {theme.relatedPages.length === 1 ? 'Kapcsolódó írás:' : 'Kapcsolódó írások:'}
-    </span>
-    {
-      theme.relatedPages.map((key, index) => (
-        <>
-          {index > 0 && <span aria-hidden="true"> · </span>}
-          <a href={globalPage(key).href}>{globalPage(key).label}</a>
-        </>
-      ))
-    }
-  </p>
+<header class="container container--wide theme-header" id="tema-eleje">
+  <TimelineSubnav entries={subnav} current={theme.slug} />
+  <div class="theme-header__body">
+    <p class="kicker kicker--ruled">Tematikus idővonal · {count}</p>
+    <h1>{theme.title}</h1>
+    <p class="theme-header__intro" set:html={theme.introHtml} />
+    <p class="theme-header__related">
+      <span class="theme-header__related-label">
+        {theme.relatedPages.length === 1 ? 'Kapcsolódó írás' : 'Kapcsolódó írások'}
+      </span>
+      {
+        theme.relatedPages.map((key) => (
+          <a class="icon-link" href={globalPage(key).href}>
+            {globalPage(key).label}
+            <Fragment set:html={icon('arrow-right')} />
+          </a>
+        ))
+      }
+    </p>
+  </div>
 </header>

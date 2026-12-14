@@ -2,12 +2,12 @@
 import ThemeFooter from '../../components/ThemeFooter.astro';
 import ThemeHeader from '../../components/ThemeHeader.astro';
 import ThemeSelection from '../../components/ThemeSelection.astro';
-import TimelineSubnav from '../../components/TimelineSubnav.astro';
 import Base from '../../layouts/Base.astro';
 import { archiveImageMetadata, fullSizeImage } from '../../lib/images/archive-images.ts';
 import { breadcrumbNode, imageNode, websiteNode } from '../../lib/seo/jsonld.ts';
 import { loadSiteData } from '../../lib/site-data.ts';
 import type { EventTheme } from '../../lib/themes/build.ts';
+import { iconSprite } from '../../lib/icons.ts';
 
 // The six event selections; music has its own page (zene/index.astro).
 export function getStaticPaths() {
@@ -51,8 +51,8 @@ const jsonLd = [
 ---
 
 <Base title={title} description={theme.teaserText} path={theme.href} jsonLd={jsonLd}>
-  <ThemeHeader theme={theme} />
-  <TimelineSubnav entries={themeData.subnav} current={theme.slug} />
+  <Fragment set:html={iconSprite()} />
+  <ThemeHeader theme={theme} subnav={themeData.subnav} />
   <ThemeSelection theme={theme} />
   <ThemeFooter theme={theme} themes={themeData.themes} />
 </Base>

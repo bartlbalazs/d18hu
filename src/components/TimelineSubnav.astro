@@ -1,4 +1,5 @@
 ---
+import { icon } from '../lib/icons.ts';
 import type { SubnavEntry } from '../lib/themes/build.ts';
 
 interface Props {
@@ -6,26 +7,23 @@ interface Props {
   current: SubnavEntry['key'];
 }
 
-// „Az idővonal témái”: a native disclosure, so it works without JS. From 940px browsers with ::details-content
-// show the list as a wrapping row and hide the summary; older ones keep the disclosure.
+// „Az idővonal témái” (guide 4A, 4D): a native disclosure, so it works without JS. From 940px browsers with
+// ::details-content show the list as a row of tabs and hide the summary; older ones keep the disclosure.
+// On a theme page the way back to the full timeline stays visible while the switcher is closed.
 const { entries, current } = Astro.props;
 const currentEntry = entries.find((entry) => entry.key === current)!;
 const fullTimeline = entries[0];
 ---
 
-<nav class="container subnav" aria-label="Az idővonal témái">
-  {
-    current !== fullTimeline.key && (
-      <a class="subnav__home" href={fullTimeline.href}>
-        {fullTimeline.label}
-      </a>
-    )
-  }
+<nav class="subnav" aria-label="Az idővonal témái">
   <details class="subnav__switch">
     <summary class="subnav__summary">
       <span class="subnav__current">{currentEntry.label}</span>
-      <span aria-hidden="true">·</span>
-      Témaváltás
+      <span class="subnav__action">
+        Témaváltás
+        <span class="subnav__chevron subnav__chevron--closed" set:html={icon('chevron-down')} />
+        <span class="subnav__chevron subnav__chevron--open" set:html={icon('chevron-up')} />
+      </span>
     </summary>
     <ol class="subnav__list">
       {
@@ -33,10 +31,19 @@ const fullTimeline = entries[0];
           <li>
             <a href={entry.href} aria-current={entry.key === current ? 'page' : undefined}>
               {entry.label}
+              <span class="subnav__mark" set:html={icon(entry.key === current ? 'selected' : 'arrow-right')} />
             </a>
           </li>
         ))
       }
     </ol>
   </details>
+  {
+    current !== fullTimeline.key && (
+      <a class="subnav__home" href={fullTimeline.href}>
+        <Fragment set:html={icon('arrow-left')} />
+        {fullTimeline.label}
+      </a>
+    )
+  }
 </nav>

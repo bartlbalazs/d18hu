@@ -1,9 +1,14 @@
 ---
 import { getImage, Picture } from 'astro:assets';
 import facade from '../../assets/facade4.png';
+import facadeDetail from '../../assets/facade5.png';
+import plan1899 from '../assets/pages/epulet/04-homlokzat-1899.png';
+import residentPortrait from '../assets/pages/lakok/16-almasi-iza-portre-1900.png';
+import generalPortrait from '../assets/pages/dembinszky-rodakowski.jpg';
 import LegacyLinkForwarder from '../components/LegacyLinkForwarder.astro';
 import ThemeCard from '../components/ThemeCard.astro';
 import Base from '../layouts/Base.astro';
+import { icon } from '../lib/icons.ts';
 import { breadcrumbNode, buildingNode, websiteNode } from '../lib/seo/jsonld.ts';
 import { loadSiteData } from '../lib/site-data.ts';
 import '../styles/home.css';
@@ -18,6 +23,9 @@ const description =
   'Ki tervezte a Dembinszky utca 18.-at? Levéltári iratok, lakók, régi hirdetések és fényképek egy erzsébetvárosi bérház múltjából.';
 const { hero } = site;
 
+// Each background article shows a picture the article itself uses (guide 3A); the card title names the link.
+const articleImages = { epulet: plan1899, epitok: facadeDetail, lakok: residentPortrait, nevado: generalPortrait };
+
 const facadeImage = await getImage({ src: facade, width: 784, format: 'jpg' });
 const jsonLd = [
   websiteNode(siteUrl, site),
@@ -29,25 +37,25 @@ const jsonLd = [
 <Base title={title} description={description} path="/" jsonLd={jsonLd}>
   <LegacyLinkForwarder slot="head" />
   <section class="home-opening" id="kiemelt" aria-labelledby="kiemelt-cim">
-    <div class="container home-opening__grid">
+    <div class="container container--wide home-opening__grid">
       <div class="home-opening__text">
-        <p class="kicker">{hero.eyebrow}</p>
+        <p class="kicker kicker--quiet">{hero.eyebrow}</p>
         <h1 class="home-title">{hero.title} <em>{hero.titleAccent}</em></h1>
-        <p class="kicker home-opening__kicker">{opening.kicker}</p>
+        <p class="kicker kicker--ruled">{opening.kicker}</p>
         <h2 class="home-opening__title" id="kiemelt-cim">{opening.title}</h2>
         <p class="home-opening__teaser" set:html={opening.teaserHtml} />
         <p class="home-opening__action">
-          <a class="home-button" href={opening.href}>{opening.linkLabel} <span aria-hidden="true">→</span></a>
+          <a class="button-primary" href={opening.href}>{opening.linkLabel}<Fragment set:html={icon('arrow-right')} /></a>
         </p>
         <p class="home-quicklinks">
-          <a href="/idovonal/">Teljes idővonal</a>
+          <a class="icon-link" href="/idovonal/">Teljes idővonal<Fragment set:html={icon('arrow-right')} /></a>
           <span aria-hidden="true">·</span>
-          <a href="#temak">Témák</a>
+          <a class="icon-link" href="#temak">Témák<Fragment set:html={icon('arrow-down')} /></a>
           <span aria-hidden="true">·</span>
-          <a href="#irasok">Háttérírások</a>
+          <a class="icon-link" href="#irasok">Háttérírások<Fragment set:html={icon('arrow-down')} /></a>
         </p>
       </div>
-      <figure class="home-pair">
+      <div class="home-pair">
         <div class="home-pair__images">
           <Picture
             class="home-pair__facade"
@@ -56,94 +64,125 @@ const jsonLd = [
             formats={['avif', 'webp']}
             fallbackFormat="jpg"
             widths={[400, 600, 784]}
-            sizes="(min-width: 1060px) 460px, (min-width: 940px) 42vw, 100vw"
+            sizes="(min-width: 1150px) 500px, (min-width: 940px) 44vw, 100vw"
             loading="eager"
             fetchpriority="high"
             decoding="async"
             quality={40}
           />
-          <Picture
-            class="home-pair__plan"
-            src={opening.figure.image}
-            alt={opening.figure.alt}
-            formats={['avif', 'webp']}
-            fallbackFormat="jpg"
-            widths={[360, 560, 840]}
-            sizes="(min-width: 1060px) 340px, (min-width: 940px) 32vw, 72vw"
-            loading="eager"
-            decoding="async"
-          />
+          <figure class="home-print">
+            <Picture
+              class="home-print__image"
+              src={opening.figure.image}
+              alt={opening.figure.alt}
+              formats={['avif', 'webp']}
+              fallbackFormat="jpg"
+              widths={[360, 560, 840]}
+              sizes="(min-width: 1150px) 340px, (min-width: 940px) 30vw, 80vw"
+              loading="eager"
+              decoding="async"
+            />
+            <figcaption class="home-print__caption">{opening.figureCaption}</figcaption>
+          </figure>
         </div>
-        <figcaption>
-          <span class="home-pair__caption">
-            {hero.photo.caption}. {hero.photo.credit}
-            {
-              hero.photo.source && (
-                <>
-                  {' · '}
-                  <a href={hero.photo.source.url} rel="noopener noreferrer">{hero.photo.source.label}</a>
-                </>
-              )
-            }
+        <p class="home-pair__credits">
+          <span class="home-pair__credit">
+            <span>{hero.photo.caption}</span>
+            <span>
+              {hero.photo.credit}
+              {
+                hero.photo.source && (
+                  <>
+                    {' · '}
+                    <a href={hero.photo.source.url} rel="noopener noreferrer">{hero.photo.source.label}</a>
+                  </>
+                )
+              }
+            </span>
           </span>
-          <span class="home-pair__caption">
-            {opening.figureCaption}. {opening.figure.credit}
+          <span class="home-pair__credit">
+            <span>Alaprajzrészlet</span>
+            <span>{opening.figure.credit}</span>
           </span>
-        </figcaption>
-      </figure>
+        </p>
+      </div>
     </div>
   </section>
 
-  <section class="container home-section" id="tovabbi-tortenetek" aria-labelledby="tovabbi-tortenetek-cim">
-    <h2 id="tovabbi-tortenetek-cim">Még öt történet a házból</h2>
-    <ol class="home-stories">
-      {
-        featured.map((story) => (
-          <li>
-            <a class="home-story" href={story.href}>
-              <span class="home-story__date">{story.kicker}</span>
-              <span class="home-story__title">{story.title}</span>
-            </a>
-          </li>
-        ))
-      }
-    </ol>
-  </section>
+  <div class="container container--wide home-panels">
+    <section class="home-panel home-panel--stories" id="tovabbi-tortenetek" aria-labelledby="tovabbi-tortenetek-cim">
+      <h2 class="home-panel__title" id="tovabbi-tortenetek-cim">Még öt történet <em>a házból</em></h2>
+      <ol class="home-stories">
+        {
+          featured.map((story) => (
+            <li>
+              <a class="home-story" href={story.href}>
+                <span class="home-story__date">{story.kicker}</span>
+                <span class="home-story__title">{story.title}</span>
+                <Fragment set:html={icon('arrow-right')} />
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
 
-  <section class="container home-section" id="temak" aria-labelledby="temak-cim">
-    <h2 id="temak-cim">Témák az idővonalból</h2>
-    <ul class="theme-cards">
-      {
-        themes.map((theme) => (
-          <li>
-            <ThemeCard
-              href={theme.href}
-              title={theme.title}
-              teaserHtml={theme.teaserHtml}
-              count={`${theme.count} ${theme.kind === 'music' ? 'dal' : 'esemény'}`}
-            />
-          </li>
-        ))
-      }
-      <li>
-        <ThemeCard
-          class="theme-card--all"
-          href="/idovonal/"
-          title="Teljes idővonal"
-          teaserHtml={`${events.length} esemény és ${music.length} dal a ház, a környék és a világ történetéből.`}
-        />
-      </li>
-    </ul>
-  </section>
+    <section class="home-panel home-panel--themes" id="temak" aria-labelledby="temak-cim">
+      <div class="home-panel__head">
+        <h2 class="home-panel__title" id="temak-cim">Hét téma, <em>egy ház</em></h2>
+        <a class="icon-link" href="/idovonal/">Teljes idővonal<Fragment set:html={icon('arrow-right')} /></a>
+      </div>
+      <ul class="theme-cards">
+        {
+          themes.map((theme) => (
+            <li>
+              <ThemeCard
+                href={theme.href}
+                icon={theme.slug}
+                title={theme.title}
+                teaserHtml={theme.teaserHtml}
+                count={`${theme.count} ${theme.kind === 'music' ? 'dal' : 'esemény'}`}
+              />
+            </li>
+          ))
+        }
+        <li>
+          <ThemeCard
+            class="theme-card--all"
+            href="/idovonal/"
+            icon="idovonal"
+            title="Teljes idővonal"
+            teaserHtml={`${events.length} esemény és ${music.length} dal a ház, a környék és a világ történetéből.`}
+            count="1873–1968"
+          />
+        </li>
+      </ul>
+    </section>
+  </div>
 
-  <section class="container home-section" id="irasok" aria-labelledby="irasok-cim">
-    <h2 id="irasok-cim">Háttérírások</h2>
+  <section class="container container--wide home-panel home-panel--articles" id="irasok" aria-labelledby="irasok-cim">
+    <h2 class="home-panel__title" id="irasok-cim">Háttérírások</h2>
     <ul class="home-articles">
       {
         articles.map((article) => (
           <li>
             <a class="home-article" href={article.href}>
-              <span class="home-article__title">{article.title}</span>
+              <Picture
+                class="home-article__image"
+                src={articleImages[article.page]}
+                alt=""
+                formats={['avif', 'webp']}
+                fallbackFormat="jpg"
+                widths={[160, 320, 480]}
+                sizes="(min-width: 940px) 240px, 112px"
+                loading="lazy"
+                decoding="async"
+                quality={50}
+              />
+              <span class="home-article__title">
+                {article.title}
+                <Fragment set:html={icon('arrow-right')} />
+              </span>
               <span class="home-article__teaser">{article.teaser}</span>
             </a>
           </li>
@@ -152,12 +191,18 @@ const jsonLd = [
     </ul>
   </section>
 
-  <section class="container home-section home-sources" aria-labelledby="forrasok-cim">
-    <h2 id="forrasok-cim">Források és kapcsolat</h2>
-    <p>
-      Tervrajzokból, címtárakból, újságokból és személyes emlékekből áll össze a ház története. A bejegyzéseknél
-      megmutatjuk, mit igazolnak a források, és hol maradtak nyitott kérdések.
-    </p>
-    <p>Van régi fényképe vagy családi története a házról? <a href="/impresszum/">Írjon nekünk!</a></p>
-  </section>
+  <div class="container container--wide home-closing">
+    <section aria-labelledby="honnan-tudjuk-cim">
+      <h2 id="honnan-tudjuk-cim">Honnan tudjuk?</h2>
+      <p>
+        Tervrajzokból, címtárakból, újságokból és személyes emlékekből áll össze a ház története. A bejegyzéseknél
+        megmutatjuk, mit igazolnak a források, és hol maradtak nyitott kérdések.
+      </p>
+    </section>
+    <section aria-labelledby="emlek-cim">
+      <h2 id="emlek-cim">Őriz egy emléket?</h2>
+      <p>Van régi fényképe vagy családi története a házról?</p>
+      <p><a class="icon-link" href="/impresszum/">Írjon nekünk!<Fragment set:html={icon('arrow-up-right')} /></a></p>
+    </section>
+  </div>
 </Base>

@@ -121,43 +121,50 @@ describe('home page', () => {
   const html = read('index.html');
   const main = /<main[^>]*>([\s\S]*?)<\/main>/.exec(html)?.[1] ?? '';
   const section = (id: string) => new RegExp(`<section[^>]*id="${id}"[\\s\\S]*?</section>`).exec(main)?.[0] ?? '';
+  const icons = (fragment: string) => [...fragment.matchAll(/data-icon="([^"]+)"/g)].map((match) => match[1]);
 
   it('names the house in the h1 and asks the authorship question in the next heading level', () => {
     expect([...main.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g)].map((match) => match[1])).toEqual(['Dembinszky <em>utca 18.</em>']);
     expect(section('kiemelt')).toMatch(/<h2[^>]*>Ki tervezte ezt a házat\?<\/h2>/);
-    expect(section('kiemelt')).toMatch(/<a class="home-button" href="\/epulet\/#mellinger">A ház születésének története/);
+    const button = /<a class="button-primary" href="\/epulet\/#mellinger">([\s\S]*?)<\/a>/.exec(section('kiemelt'))?.[1] ?? '';
+    expect(button).toContain('A ház születésének története');
+    expect(icons(button)).toEqual(['arrow-right']);
   });
 
   it('keeps its sections in the planned order', () => {
-    const order = ['id="kiemelt"', 'id="tovabbi-tortenetek"', 'id="temak"', 'id="irasok"', 'id="forrasok-cim"'].map((marker) =>
-      main.indexOf(marker),
+    const order = ['id="kiemelt"', 'id="tovabbi-tortenetek"', 'id="temak"', 'id="irasok"', 'id="honnan-tudjuk-cim"', 'id="emlek-cim"'].map(
+      (marker) => main.indexOf(marker),
     );
     expect(order.every((position) => position > 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
     const quick = /<p class="home-quicklinks">([\s\S]*?)<\/p>/.exec(main)?.[1] ?? '';
     expect([...quick.matchAll(/href="([^"]+)"/g)].map((match) => match[1])).toEqual(['/idovonal/', '#temak', '#irasok']);
+    expect(icons(quick)).toEqual(['arrow-right', 'arrow-down', 'arrow-down']);
   });
 
-  it('shows the façade and the whole plan detail with sizes and one caption each', () => {
+  it('shows the façade and the whole plan detail with sizes, the caption on the print and both credits', () => {
     const images = [...section('kiemelt').matchAll(/<img[^>]*>/g)].map((match) => match[0]);
     expect(images).toHaveLength(2);
     for (const image of images) expect(image).toMatch(/width="\d+" height="\d+"/);
     expect(images[0]).toContain('fetchpriority="high"');
     expect(images[1]).toContain('alt="Alaprajz alsó széle méretvonalakkal: balra lila keretes bélyegző „Mellinger Arthur építész, Budapest”');
     expect(images[1]).toContain('width="1499" height="647"');
-    expect(section('kiemelt')).toContain('Részlet a módosított alaprajzból. Fotó: a szerző');
-    expect(section('kiemelt')).toContain('kivágás');
+    expect(section('kiemelt')).toMatch(/<figcaption class="home-print__caption">Részlet a módosított alaprajzból<\/figcaption>/);
+    expect(section('kiemelt')).toContain('Fotó: Globetrotter19, CC BY-SA 3.0, kivágás');
+    expect(section('kiemelt')).toContain('Fotó: a szerző');
   });
 
-  it('makes each of the five stories one link, and leads its six featured links to six places', () => {
+  it('makes each of the five stories one link with an arrow, and leads its six featured links to six places', () => {
+    expect(section('tovabbi-tortenetek')).toMatch(/<h2[^>]*>Még öt történet <em>a házból<\/em><\/h2>/);
     const items = [...section('tovabbi-tortenetek').matchAll(/<li>([\s\S]*?)<\/li>/g)].map((match) => match[1]);
     expect(items).toHaveLength(5);
     for (const item of items) {
       expect(count(item, /<a[\s>]/g)).toBe(1);
       expect(item.trim()).toMatch(/^<a [^>]*>[\s\S]*<\/a>$/);
+      expect(icons(item)).toEqual(['arrow-right']);
     }
     const hrefs = [
-      /class="home-button" href="([^"]+)"/.exec(main)?.[1],
+      /class="button-primary" href="([^"]+)"/.exec(main)?.[1],
       ...[...section('tovabbi-tortenetek').matchAll(/href="([^"]+)"/g)].map((match) => match[1]),
     ];
     expect(new Set(hrefs).size).toBe(6);
@@ -165,15 +172,38 @@ describe('home page', () => {
     expect(hrefs).toContain('/idovonal/bunugyek/#1904-jul-1-jul-10-nyoma-vesz-budapesten-tarcsai');
   });
 
-  it('lists the seven themes and the full timeline, and the four articles', () => {
-    const themes = [...section('temak').matchAll(/<a class="theme-card[^"]*" href="([^"]+)"/g)].map((match) => match[1]);
-    expect(themes).toEqual([
-      ...['epites', 'haboru', 'bunugyek', 'sport-tudomany', 'reklamok', 'utca', 'zene'].map((slug) => `/idovonal/${slug}/`),
-      '/idovonal/',
-    ]);
-    const articles = [...section('irasok').matchAll(/href="([^"]+)"/g)].map((match) => match[1]);
-    expect(articles).toEqual(['/epulet/', '/epitok/', '/lakok/', '/nevado/']);
-    expect(main).toMatch(/<a href="\/impresszum\/">Írjon nekünk!<\/a>/);
+  it('shows the seven themes and the full timeline as eight cells, each with its own icon and count', () => {
+    expect(section('temak')).toMatch(/<h2[^>]*>Hét téma, <em>egy ház<\/em><\/h2>/);
+    expect(section('temak')).toMatch(/<a class="icon-link" href="\/idovonal\/">Teljes idővonal/);
+    const cells = [...section('temak').matchAll(/<a class="theme-card[^"]*" href="([^"]+)">([\s\S]*?)<\/a>/g)];
+    const slugs = ['epites', 'haboru', 'bunugyek', 'sport-tudomany', 'reklamok', 'utca', 'zene'];
+    expect(cells.map((match) => match[1])).toEqual([...slugs.map((slug) => `/idovonal/${slug}/`), '/idovonal/']);
+    cells.forEach((match, index) => {
+      expect(icons(match[2])).toEqual([slugs[index] ?? 'idovonal', 'arrow-right']);
+      expect(match[2]).toMatch(/<span class="theme-card__count">(\d+ esemény|8 dal|1873–1968)<\/span>/);
+    });
+    expect(cells.at(-1)?.[2]).toContain('<span class="theme-card__count">1873–1968</span>');
+  });
+
+  it('shows the four articles as single links with a lazy decorative picture', () => {
+    const links = [...section('irasok').matchAll(/<a class="home-article" href="([^"]+)">([\s\S]*?)<\/a>/g)];
+    expect(links.map((match) => match[1])).toEqual(['/epulet/', '/epitok/', '/lakok/', '/nevado/']);
+    for (const [, , body] of links) {
+      const images = [...body.matchAll(/<img[^>]*>/g)].map((match) => match[0]);
+      expect(images).toHaveLength(1);
+      expect(images[0]).toMatch(/\salt(="")?[\s>]/);
+      expect(images[0]).toContain('loading="lazy"');
+      expect(icons(body)).toEqual(['arrow-right']);
+    }
+  });
+
+  it('closes with the two questions and the invitation to write', () => {
+    expect(main).toMatch(/<h2[^>]*id="honnan-tudjuk-cim"[^>]*>Honnan tudjuk\?<\/h2>/);
+    expect(main).toMatch(/<h2[^>]*id="emlek-cim"[^>]*>Őriz egy emléket\?<\/h2>/);
+    expect(main).not.toContain('Források és kapcsolat');
+    const write = /<a class="icon-link" href="\/impresszum\/">([\s\S]*?)<\/a>/.exec(main)?.[1] ?? '';
+    expect(write).toContain('Írjon nekünk!');
+    expect(icons(write)).toEqual(['arrow-up-right']);
   });
 
   it('loads no timeline, player or image viewer', () => {
@@ -185,7 +215,7 @@ describe('home page', () => {
 
   it('drops the year range from the kicker and the footer', () => {
     const footer = /<footer class="site-footer"[\s\S]*?<\/footer>/.exec(html)?.[0] ?? '';
-    expect(footer).toContain('Egy erzsébetvárosi bérház története');
+    expect(footer).toContain('Dembinszky utca 18.');
     expect(footer).not.toContain('1873');
     expect(section('kiemelt').slice(0, section('kiemelt').indexOf('<h1'))).not.toMatch(/\d{4}/);
   });
@@ -286,24 +316,36 @@ describe('theme pages', () => {
 
   it.each(THEMES)('gives %s its intro, related articles, related themes and the way back', (slug) => {
     const html = page(slug);
-    const header = /<header class="container theme-header" id="tema-eleje">([\s\S]*?)<\/header>/.exec(html)?.[1] ?? '';
+    const header = /<header class="container container--wide theme-header" id="tema-eleje">([\s\S]*?)<\/header>/.exec(html)?.[1] ?? '';
+    const unit = slug === 'zene' ? 'dal' : 'esemény';
+    const order = ['class="subnav"', 'class="kicker kicker--ruled">Tematikus idővonal · ', '<h1>', 'class="theme-header__intro"', 'class="theme-header__related"'].map(
+      (marker) => header.indexOf(marker),
+    );
+    expect(order.every((position) => position >= 0), slug).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(header).toMatch(new RegExp(`Tematikus idővonal · \\d+ ${unit}</p>`));
     expect(header).toMatch(/<p class="theme-header__intro">[^<]/);
-    const related = [...header.matchAll(/href="\/(epulet|epitok|lakok|nevado)\/"/g)];
+    const related = [...header.matchAll(/<a class="icon-link" href="\/(epulet|epitok|lakok|nevado)\/">([\s\S]*?)<\/a>/g)];
     expect(related.length).toBeGreaterThanOrEqual(1);
     expect(related.length).toBeLessThanOrEqual(2);
-    const footer = /<section class="container theme-footer"[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
-    const others = [...footer.matchAll(/class="theme-card" href="\/idovonal\/([^/]+)\/"/g)].map((match) => match[1]);
+    for (const link of related) expect(link[2]).toContain('data-icon="arrow-right"');
+    const footer = /<section class="container container--wide theme-footer"[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
+    expect(footer).toContain('<h2 id="tovabbi-temak">További témák</h2>');
+    const others = [...footer.matchAll(/class="theme-card" href="\/idovonal\/([^/]+)\/">([\s\S]*?)<\/a>/g)];
     expect(others).toHaveLength(2);
-    expect(new Set(others).size).toBe(2);
-    expect(others).not.toContain(slug);
-    expect(footer).toContain('<a href="/idovonal/">Teljes idővonal</a>');
+    expect(new Set(others.map((match) => match[1])).size).toBe(2);
+    expect(others.map((match) => match[1])).not.toContain(slug);
+    for (const [, other, body] of others) {
+      expect([...body.matchAll(/data-icon="([^"]+)"/g)].map((match) => match[1])).toEqual([other, 'arrow-right']);
+    }
+    expect(footer).toMatch(/<a class="icon-link" href="\/idovonal\/"><svg[^>]*data-icon="arrow-left"[\s\S]*?<\/svg>Teljes idővonal<\/a>/);
     expect(html).not.toMatch(/<html[^>]*data-scope/);
     expect(html).not.toContain('class="scope');
   });
 
   it.each([...THEMES, 'idovonal'])('lists the 8 subnav links in order with one current entry (%s)', (slug) => {
     const html = slug === 'idovonal' ? timeline : page(slug);
-    const nav = /<nav class="container subnav" aria-label="Az idővonal témái">([\s\S]*?)<\/nav>/.exec(html)?.[1] ?? '';
+    const nav = /<nav class="subnav" aria-label="Az idővonal témái">([\s\S]*?)<\/nav>/.exec(html)?.[1] ?? '';
     const list = /<ol class="subnav__list">([\s\S]*?)<\/ol>/.exec(nav)?.[1] ?? '';
     expect([...list.matchAll(/href="([^"]+)"/g)].map((match) => match[1])).toEqual([
       '/idovonal/',
@@ -313,6 +355,10 @@ describe('theme pages', () => {
     const current = slug === 'idovonal' ? '/idovonal/' : `/idovonal/${slug}/`;
     expect(nav).toContain(`href="${current}" aria-current="page"`);
     expect(nav.includes('class="subnav__home"')).toBe(slug !== 'idovonal');
+    expect(nav).toMatch(/<summary class="subnav__summary">[\s\S]*Témaváltás[\s\S]*data-icon="chevron-down"/);
+    const marks = [...list.matchAll(/data-icon="(selected|arrow-right)"/g)].map((match) => match[1]);
+    expect(marks.filter((mark) => mark === 'selected')).toHaveLength(1);
+    expect(marks).toHaveLength(8);
   });
 
   it.each(THEMES)('links each %s card to the same entry on the full timeline', (slug) => {
@@ -349,18 +395,33 @@ describe('full timeline page', () => {
     for (const file of htmlFiles) expect(read(file), file).not.toContain('href="/#korszak-');
   });
 
+  it('opens with the subnav, the kicker, the title and the total in one header (guide 4A)', () => {
+    const header = /<header class="container container--wide timeline-intro">([\s\S]*?)<\/header>/.exec(html)?.[1] ?? '';
+    const order = ['class="subnav"', '<h1>Teljes idővonal</h1>', 'class="timeline-intro__lead"', 'Teljes gyűjtemény'].map((marker) =>
+      header.indexOf(marker),
+    );
+    expect(order.every((position) => position >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(header).toContain('<p class="kicker kicker--ruled">Dembinszky utca 18. · 1873–1968</p>');
+    expect(html.indexOf('class="era-nav"')).toBeGreaterThan(html.indexOf('</header>', html.indexOf('timeline-intro')));
+    expect(html.indexOf('class="era-nav"')).toBeLessThan(html.indexOf('class="scope-inline"'));
+  });
+
   it('keeps the legend in a closed disclosure under a short visible line', () => {
     const legend = /<section[^>]*aria-label="Jelmagyarázat"[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
     expect(legend).toContain('<p class="legend__short">Az ikonok a történet léptékét és az állítások bizonyosságát jelzik.</p>');
     const details = /<details[^>]*id="jelmagyarazat"[^>]*>/.exec(legend)?.[0] ?? '';
     expect(details).not.toBe('');
     expect(details).not.toMatch(/\sopen\b/);
-    expect(legend).toMatch(/<summary[^>]*><h2 class="legend__title">Jelmagyarázat<\/h2><\/summary>/);
+    const summary = /<summary[^>]*>([\s\S]*?)<\/summary>/.exec(legend)?.[1] ?? '';
+    expect(summary).toContain('<h2 class="legend__title">Jelmagyarázat</h2>');
+    expect([...summary.matchAll(/data-icon="([^"]+)"/g)].map((match) => match[1])).toEqual(['chevron-down', 'chevron-up']);
   });
 
   it('states the size of the collection apart from the current view', () => {
-    expect(html).toContain(`<p class="timeline-intro__count">${events.length} esemény és ${songs.length} dal</p>`);
-    const view = /<p class="container timeline-view">([\s\S]*?)<\/p>/.exec(html)?.[1] ?? '';
+    expect(html).toContain(`<span class="timeline-intro__count">${events.length} esemény és ${songs.length} dal</span>`);
+    const view = /<p class="timeline-view">([\s\S]*?)<\/p>/.exec(html)?.[1] ?? '';
+    expect(view).toContain('Jelenlegi nézet');
     const spans = Object.fromEntries(
       [...view.matchAll(/<span data-scope-count="(\w+)">([^<]*)<\/span>/g)].map((match) => [match[1], match[2].trim()]),
     );
@@ -371,6 +432,51 @@ describe('full timeline page', () => {
       hungary: `${counts.hungary} esemény és ${songs.length} dal`,
       world: `${counts.world} esemény és ${songs.length} dal`,
     });
+  });
+});
+
+describe('icon sprite', () => {
+  const pages = readdirSync('dist', { recursive: true, encoding: 'utf8' }).filter((file) => file.endsWith('.html'));
+
+  it('resolves every sprite reference on the page that makes it, and prints the sprite only once', () => {
+    for (const page of pages) {
+      const html = read(page);
+      const refs = [...html.matchAll(/<use href="#(icon-[a-z-]+)"/g)].map((match) => match[1]);
+      const sprites = count(html, /class="icon-sprite"/g);
+      expect(sprites, page).toBe(refs.length > 0 ? 1 : 0);
+      for (const ref of new Set(refs)) expect(html, `${page} ${ref}`).toContain(`<symbol id="${ref}"`);
+    }
+    expect(count(read(TIMELINE), /<use href="#icon-/g)).toBeGreaterThan(500);
+  });
+});
+
+describe('event card icons', () => {
+  const html = read(TIMELINE);
+  const sources = [...html.matchAll(/<p class="event__sources">([\s\S]*?)<\/p>/g)].flatMap((match) =>
+    [...match[1].matchAll(/<a href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)],
+  );
+  const iconOf = (body: string) => /data-icon="([^"]+)"/.exec(body)?.[1];
+
+  it('ends internal source links with an arrow and external ones with an up-right arrow', () => {
+    expect(sources.length).toBeGreaterThan(0);
+    for (const [, href, body] of sources) expect(iconOf(body), href).toBe(href.startsWith('/') ? 'arrow-right' : 'arrow-up-right');
+  });
+
+  it('marks „Igazolt” with the pack icon and the evidence zoom with zoom-in', () => {
+    const verified = [...html.matchAll(/<span class="confidence">([\s\S]*?)<\/span>/g)].filter((match) => match[1].includes('Igazolt'));
+    expect(verified.length).toBeGreaterThan(0);
+    for (const [, body] of verified) expect(iconOf(body)).toBe('verified');
+    const zooms = [...html.matchAll(/<span class="evidence__zoom">([\s\S]*?)<\/span>/g)];
+    expect(zooms.length).toBeGreaterThan(0);
+    for (const [, body] of zooms) expect(iconOf(body)).toBe('zoom-in');
+  });
+
+  it('gives the source criticism toggle its chevrons', () => {
+    const toggles = [...html.matchAll(/<summary class="event__criticism-toggle">([\s\S]*?)<\/summary>/g)];
+    expect(toggles.length).toBeGreaterThan(0);
+    for (const [, body] of toggles) {
+      expect([...body.matchAll(/data-icon="([^"]+)"/g)].map((match) => match[1])).toEqual(['chevron-down', 'chevron-up']);
+    }
   });
 });
 
@@ -395,6 +501,13 @@ describe('every page', () => {
 
     it(`${page} lists Idővonal, Épület, Építők, Lakók, Névadó, Impresszum in the menu and the footer`, () => {
       const html = read(page);
+      const header = /<header class="site-header">[\s\S]*?<\/header>/.exec(html)?.[0] ?? '';
+      expect(header).toMatch(
+        /<a class="brand" href="\/" aria-label="Dembinszky utca 18\. – kezdőlap">\s*<span class="brand__mark">D18<\/span>\s*<span class="brand__name">Dembinszky utca 18\.<\/span>/,
+      );
+      const footer = /<footer class="site-footer">[\s\S]*?<\/footer>/.exec(html)?.[0] ?? '';
+      expect(footer).toContain('<span class="brand__mark">D18</span>');
+      expect(html).not.toContain('Statisztika beállításai');
       expect(navLinks(html, 'Fő navigáció').filter((href) => href !== '/')).toEqual(GLOBAL_HREFS);
       expect(navLinks(html, 'Lábléc')).toEqual(GLOBAL_HREFS);
     });
@@ -620,9 +733,10 @@ describe('impresszum page', () => {
   });
 
   it('opens with the author introducing the research, before the operator row', () => {
-    const afterTitle = /<h1>Impresszum<\/h1>\s*(<[a-z]+)>([^<]*)/.exec(html);
+    const afterTitle = /<h1>Impresszum<\/h1>\s*(<[a-z]+)( class="page__lead")?>([^<]*)/.exec(html);
     expect(afterTitle?.[1]).toBe('<p');
-    expect(afterTitle?.[2].replace(/\s+/g, ' ').trim()).toBe(
+    expect(afterTitle?.[2]).toBe(' class="page__lead"');
+    expect(afterTitle?.[3].replace(/\s+/g, ' ').trim()).toBe(
       'A Dembinszky utca 18. történetén keresztül szeretnék megmutatni egy darabot Budapest múltjából. Levéltári iratok, korabeli újságok, fényképek és visszaemlékezések segítségével kutatom, kik építették ezt az erzsébetvárosi bérházat, és kik éltek benne az évtizedek során.',
     );
     expect(html.indexOf('</h1>')).toBeLessThan(html.indexOf('<dt>Üzemeltető</dt>'));
@@ -805,7 +919,13 @@ describe('site menu', () => {
   for (const page of [...PAGES, '404.html']) {
     it(`${page} has the Menü popover with the pages and no era links`, () => {
       const html = read(page);
-      expect(count(html, /<button[^>]*popovertarget="fomenu"[^>]*>Menü<\/button>/g)).toBe(1);
+      const button = [...html.matchAll(/<button[^>]*popovertarget="fomenu"[^>]*>([\s\S]*?)<\/button>/g)].map((match) => match[1]);
+      expect(button).toHaveLength(1);
+      const labels = [...button[0].matchAll(/<span class="menu-button__label[^"]*">([^<]+)<svg[^>]*data-icon="([^"]+)"/g)];
+      expect(labels.map((match) => [match[1], match[2]])).toEqual([
+        ['Menü', 'menu'],
+        ['Bezárás', 'close'],
+      ]);
       expect(html).toMatch(/<div[^>]*id="fomenu"[^>]*popover/);
       expect(html).not.toContain('id="menu-korszakok"');
       const menu = /<div[^>]*id="fomenu"[^>]*>([\s\S]*?)<\/div>/.exec(html)?.[1] ?? '';
@@ -879,11 +999,13 @@ describe('statistics', () => {
       expect(html).toMatch(/data-consent="denied"[^>]*>Nem kérem</);
       const footer = /<footer class="site-footer"[\s\S]*?<\/footer>/.exec(html)?.[0] ?? '';
       expect(count(footer, /data-consent-settings/g)).toBe(1);
+      expect(footer).toMatch(/data-consent-settings hidden>\s*Statisztikai beállítások\s*<\/button>/);
     });
   }
 
   it('explains the data processing on the Impresszum', () => {
     const html = read('impresszum/index.html');
+    expect(html).toMatch(/class="footer-link" data-consent-settings hidden>\s*Statisztikai beállítások\s*<\/button>/);
     expect(html).toMatch(/<h2 id="adatkezeles">Adatkezelés<\/h2>/);
     expect(html).toContain('Google Ireland');
   });
@@ -943,6 +1065,22 @@ describe('timeline scope', () => {
 
   it('keeps every event in the page', () => {
     expect(count(html, /data-event-id="/g)).toBe(events.length);
+  });
+
+  it('has two ranges in step: the inline scale in the header and the one in the panel', () => {
+    const ranges = [...html.matchAll(/<input[^>]*class="scope__range"[^>]*>/g)].map((match) => match[0]);
+    expect(ranges).toHaveLength(2);
+    expect(ranges[0]).toContain('aria-labelledby="ido-leptek"');
+    expect(html).toMatch(/<p class="kicker kicker--quiet scope-inline__label" id="ido-leptek">Lépték<\/p>/);
+    expect(ranges[1]).toContain('aria-labelledby="ido-latomezo-kerdes"');
+    for (const range of ranges) expect(range).toContain('aria-valuetext="Környék"');
+    const inline = /<div class="scope-inline">[\s\S]*?<\/div>\s*<\/div>\s*<\/div>/.exec(html)?.[0] ?? '';
+    expect([...inline.matchAll(/data-scope-step="(\d)">\s*([^<]+?)\s*<\/span>/g)].map((match) => match[2])).toEqual([
+      'Ház',
+      'Környék',
+      'Magyarország',
+      'Világ',
+    ]);
   });
 
   it('places one panel between the Jelmagyarázat and the first chapter opener', () => {
@@ -1086,9 +1224,9 @@ describe('music layer', () => {
       );
       const order = [
         'class="event__node"',
+        'class="music__icon"',
         'class="music__kicker',
         'class="music__title"',
-        'class="music__credit"',
         'class="music__text"',
         'class="music__recording"',
         'class="music__actions"',
@@ -1097,7 +1235,8 @@ describe('music layer', () => {
       const positions = order.map((marker) => card.indexOf(marker));
       expect(positions.every((position, i) => position >= 0 && (i === 0 || position > positions[i - 1])), entry.anchor).toBe(true);
       const kicker = /<p class="music__kicker kicker">([\s\S]*?)<\/p>/.exec(card)?.[1] ?? '';
-      expect(kicker.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, '').trim()).toBe('Mit hallgatott Budapest?');
+      expect(unescape(kicker).trim()).toBe(`${entry.year} · ${entry.credit}`);
+      expect(card).toMatch(/class="music__icon"><svg[^>]*data-icon="zene"/);
       expect(card).not.toMatch(/<iframe|<video|ytimg|data-event-id/);
     }
     expect(new Set(cards.map((card) => /class="event__node">(<svg[\s\S]*?<\/svg>)/.exec(card)?.[1])).size).toBe(1);
@@ -1190,7 +1329,7 @@ describe('music layer', () => {
         .replace(/\s+/g, ' ')
         .trim();
       expect(name).toBe(`Meghallgatom – ${entry.title}`);
-      expect(button).toContain('<span class="music__play-symbol" aria-hidden="true">▷</span>');
+      expect(button).toMatch(/<span class="music__play-symbol music__play-symbol--play"><svg[^>]*data-icon="play"/);
       expect(button).not.toContain('YouTube');
       expect(card).toContain(`<a class="music__external" href="${entry.youtubeUrl}"`);
     }
@@ -1254,7 +1393,7 @@ describe('source-criticism disclosure', () => {
       // "open" would start it expanded; "name" would make the disclosures close each other.
       expect(element.slice(0, element.indexOf('>')), id).not.toMatch(/\s(open|name)\b/);
       const summary = /<summary[^>]*>([\s\S]*?)<\/summary>/.exec(inner)?.[1] ?? '';
-      expect(summary.replace(/<span class="visually-hidden">[\s\S]*?<\/span>/, '').trim(), id).toBe(
+      expect(summary.replace(/<span class="(visually-hidden|event__criticism-chevron[^"]*)">[\s\S]*?<\/span>/g, '').trim(), id).toBe(
         'Forráskritika és pontosítások',
       );
       expect(count(inner, /<p>/g), id).toBe(entry.sourceCriticism!.length);

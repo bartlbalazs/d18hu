@@ -1,6 +1,6 @@
 ---
 import { Picture } from 'astro:assets';
-import { icons } from '../lib/icons.ts';
+import { iconRef } from '../lib/icons.ts';
 import { musicImageMetadata } from '../lib/images/music-images.ts';
 import type { MusicEntry } from '../lib/timeline/music.ts';
 
@@ -25,15 +25,13 @@ const hasSourcesPanel = entry.sources.length > 0 || entry.recordingNote !== '' |
 
 <li class="event event--music" id={entry.anchor} data-music-id={entry.anchor} data-category="area">
   <p class="event__date"><time datetime={String(entry.year)}>{entry.year}</time></p>
-  <span class="event__node" set:html={icons.music} />
+  <span class="event__node" set:html={iconRef('zene')} />
   <article class:list={['event__body', 'music', { 'music--with-media': media }]} aria-labelledby={titleId}>
     {/* The article is the size container; this wrapper takes the layout that depends on the card's width. */}
     <div class="music__layout">
-      <p class="music__kicker kicker">
-        <span class="music__kicker-icon" set:html={icons.music} />Mit hallgatott Budapest?
-      </p>
+      <span class="music__icon" set:html={iconRef('zene')} />
+      <p class="music__kicker kicker">{entry.year} · {entry.credit}</p>
       <Heading class="music__title" id={titleId}>{entry.title}</Heading>
-      <p class="music__credit">{entry.credit}</p>
       {
         media && (
           <div class="music__media" style={`--music-image-position: ${media.position}`}>
@@ -74,12 +72,14 @@ const hasSourcesPanel = entry.sources.length > 0 || entry.recordingNote !== '' |
                 data-music-youtube-id={entry.youtubeId}
                 data-music-youtube-url={entry.youtubeUrl}
               >
-                <span class="music__play-symbol" aria-hidden="true">▷</span>
+                <span class="music__play-symbol music__play-symbol--play" set:html={iconRef('play')} />
+                <span class="music__play-symbol music__play-symbol--playing" set:html={iconRef('pause')} />
                 <span class="music__play-label">Meghallgatom</span>
                 <span class="visually-hidden">– {entry.title}</span>
               </button>
               <a class="music__external" href={entry.youtubeUrl} rel="noopener noreferrer">
-                YouTube <span aria-hidden="true">↗</span>
+                YouTube
+                <Fragment set:html={iconRef('arrow-up-right')} />
               </a>
             </p>
           )
@@ -96,7 +96,7 @@ const hasSourcesPanel = entry.sources.length > 0 || entry.recordingNote !== '' |
                   {entry.sources.map((source) => (
                     <a href={source.url} rel="noopener noreferrer">
                       {source.label}
-                      <Fragment set:html={icons.externalLink} />
+                      <Fragment set:html={iconRef('arrow-up-right')} />
                     </a>
                   ))}
                 </p>
@@ -119,7 +119,7 @@ const hasSourcesPanel = entry.sources.length > 0 || entry.recordingNote !== '' |
                       {' · '}
                       <a href={media.sourceUrl} rel="noopener noreferrer">
                         {media.sourceTitle ?? 'Képforrás'}
-                        <Fragment set:html={icons.externalLink} />
+                        <Fragment set:html={iconRef('arrow-up-right')} />
                       </a>
                     </>
                   )}
@@ -134,9 +134,12 @@ const hasSourcesPanel = entry.sources.length > 0 || entry.recordingNote !== '' |
           <p class="event__more">
             <a href={fullTimelineHref}>
               A teljes idővonalon<span class="visually-hidden">: {entry.title}</span>
+              <Fragment set:html={iconRef('arrow-right')} />
             </a>
-            {' · '}
-            <a href="#tema-eleje">A téma elejére</a>
+            <a href="#tema-eleje">
+              A téma elejére
+              <Fragment set:html={iconRef('arrow-up')} />
+            </a>
           </p>
         )
       }

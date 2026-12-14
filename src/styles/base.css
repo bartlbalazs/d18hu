@@ -14,6 +14,14 @@ html {
   html {
     scroll-behavior: auto;
   }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }
 
 body {
@@ -21,8 +29,9 @@ body {
   background: var(--d18-paper);
   color: var(--d18-ink);
   font-family: var(--font-text);
+  /* Guide 7A: 17/24 px on a phone, 19/28 px from 940px. */
   font-size: 1.0625rem;
-  line-height: 1.6;
+  line-height: 1.41;
   overflow-wrap: break-word;
   /* Room for the fixed bottom panels, so they never cover the end of the page: the consent notice
      (statistics.ts) and the home page's music player (music-player.ts) set these heights. */
@@ -45,7 +54,7 @@ h3,
 h4 {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.08;
   text-wrap: balance;
 }
@@ -78,8 +87,8 @@ a:hover {
 }
 
 :focus-visible {
-  outline: 3px solid var(--d18-walnut);
-  outline-offset: 3px;
+  outline: 2px solid var(--d18-accent);
+  outline-offset: 4px;
   border-radius: 2px;
 }
 
@@ -92,7 +101,75 @@ a:hover {
   width: 1em;
   height: 1em;
   flex: none;
-  stroke-width: 1.75;
+  /* The pack draws its own strokes; this thins the few Lucide icons to match. */
+  stroke-width: 1.5;
+}
+
+/* The in-page icon sprite on pages with timeline cards (iconSprite in src/lib/icons.ts). */
+.icon-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.icon--control {
+  width: var(--icon-control);
+  height: var(--icon-control);
+}
+
+.icon--theme {
+  width: var(--icon-theme);
+  height: var(--icon-theme);
+}
+
+/* A text link followed (or led) by a direction icon; keeps a 44px target. */
+.icon-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  min-height: var(--target-min);
+  font-weight: 700;
+  color: var(--d18-walnut);
+  text-decoration: none;
+}
+
+.icon-link .icon {
+  width: 1.2em;
+  height: 1.2em;
+}
+
+.icon-link:hover {
+  color: var(--d18-ink);
+  text-decoration: underline;
+}
+
+/* The one prominent action of a section (guide 7B): about 49px tall, darker on hover. */
+.button-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  min-height: 49px;
+  padding: 0.6rem 1.35rem;
+  border: 0;
+  border-radius: 2px;
+  background: var(--d18-walnut);
+  color: var(--d18-paper);
+  font: 700 1.0625rem/1.2 var(--font-text);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button-primary .icon {
+  width: var(--icon-control);
+  height: var(--icon-control);
+}
+
+.button-primary:hover,
+.button-primary:active {
+  background: var(--d18-walnut-dark);
+  color: var(--d18-paper);
 }
 
 .visually-hidden {
@@ -127,14 +204,38 @@ a:hover {
   margin-inline: auto;
 }
 
-/* Small printed-matter label: uppercase, spaced, never below 12px. */
+/* Page frames on the home page and the timelines use the guide's 1150px content width (1A). */
+.container--wide {
+  width: min(100% - 2 * var(--gutter), var(--content-width));
+}
+
+/* Small printed-matter label: uppercase, spaced, never below 12px. Accent by default (guide 7A). */
 .kicker {
   font-family: var(--font-text);
   font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--d18-muted);
+  color: var(--d18-accent);
+}
+
+.kicker--quiet {
+  color: var(--d18-ink);
+}
+
+/* A short rule before the label, as the guide draws section kickers. */
+.kicker--ruled {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.kicker--ruled::before {
+  content: '';
+  flex: none;
+  width: 2.4rem;
+  border-top: 1px solid currentColor;
 }
 
 .rule-top {
@@ -167,29 +268,32 @@ a:hover {
   padding-block: 0.5rem;
 }
 
+/* The brand (guide 6A): „D18”, a thin divider and the name in small capitals, one link to the home page. */
 .brand {
   display: inline-flex;
-  align-items: baseline;
-  gap: 0.6rem;
+  align-items: center;
+  gap: 0.75rem;
   min-height: 44px;
-  align-content: center;
-  padding-block: 0.4rem;
   color: var(--d18-ink);
   text-decoration: none;
 }
 
 .brand__mark {
   font-family: var(--font-display);
-  font-size: 1.6rem;
-  font-weight: 500;
+  font-size: 1.75rem;
+  font-weight: 400;
   line-height: 1;
 }
 
 .brand__name {
-  font-size: 0.8125rem;
-  font-weight: 600;
+  padding-left: 0.75rem;
+  border-left: 1px solid var(--d18-rule);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.6;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 /* Narrow screens: brand and a Menü button in one row; the button opens the menu as a popover
@@ -198,29 +302,59 @@ a:hover {
   flex-wrap: nowrap;
 }
 
-/* Very narrow screens, or large zoom: only the "D18" mark fits next to the button. The link's
-   aria-label still gives the full name. */
+/* 320px: the brand tightens to stay on one line beside the button. Narrower still, or at large zoom, only
+   the "D18" mark fits; the link's aria-label still gives the full name. */
+@media (max-width: 359px) {
+  .brand,
+  .menu-button__label {
+    gap: 0.5rem;
+  }
+
+  .brand__name {
+    padding-left: 0.5rem;
+    letter-spacing: 0.05em;
+  }
+}
+
 @media (max-width: 319px) {
   .brand__name {
     display: none;
   }
 }
 
+/* The button shows „Menü” while the menu is closed and „Bezárás” while it is open: the hidden label is
+   display: none, so the accessible name always matches the screen. site-menu.ts needs no state of its own. */
 .menu-button {
+  display: inline-flex;
+  align-items: center;
   min-width: 44px;
   min-height: 44px;
-  padding: 0 0.9rem;
-  border: 1px solid var(--d18-rule);
-  border-radius: 4px;
-  background: var(--d18-paper);
+  padding: 0 0.25rem 0 0.75rem;
+  border: 0;
+  background: none;
   color: var(--d18-ink);
-  font: 600 0.9375rem/1 var(--font-text);
+  font: 700 0.9375rem/1 var(--font-text);
   cursor: pointer;
 }
 
-.menu-button:has(+ .site-menu:popover-open) {
-  background: var(--d18-paper-deep);
-  border-color: var(--d18-sand);
+.menu-button__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.menu-button .icon {
+  width: var(--icon-control);
+  height: var(--icon-control);
+}
+
+.menu-button__label--close,
+.site-header:has(#fomenu:popover-open) .menu-button__label--open {
+  display: none;
+}
+
+.site-header:has(#fomenu:popover-open) .menu-button__label--close {
+  display: inline-flex;
 }
 
 .site-menu:popover-open {
@@ -235,13 +369,13 @@ a:hover {
   border-bottom: 1px solid var(--d18-rule);
   background: var(--d18-paper);
   color: var(--d18-ink);
-  box-shadow: 0 12px 24px -12px rgb(41 37 33 / 35%);
+  box-shadow: 0 12px 24px -12px rgb(48 39 31 / 35%);
 }
 
 /* Dims the page below the header only, so the header and its Menü button stay clear. */
 .site-menu::backdrop {
   inset: var(--header-height) 0 0 0;
-  background: rgb(41 37 33 / 25%);
+  background: rgb(48 39 31 / 25%);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -272,26 +406,37 @@ a:hover {
   list-style: none;
 }
 
+/* The open menu (guide 6A): full-width ruled rows with an arrow; the current section has an accent bar. */
 .site-nav a {
   display: flex;
   align-items: center;
-  min-height: 44px;
-  font-size: 1.0625rem;
-  color: var(--d18-muted);
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 54px;
+  padding: 0 1rem;
+  border-bottom: 1px solid var(--d18-rule);
+  border-left: 3px solid transparent;
+  color: var(--d18-ink);
+  font-size: 1.125rem;
   text-decoration: none;
 }
 
-.site-nav a:hover,
-.site-nav a[aria-current='page'] {
-  color: var(--d18-ink);
-  text-decoration: underline;
+.site-nav a .icon {
+  width: var(--icon-control);
+  height: var(--icon-control);
+  color: var(--d18-walnut);
 }
 
-/* Theme pages: Idővonal marks the section the page belongs to. Not underlined, so it differs from the
-   current-page mark in more than colour. */
+.site-nav a:hover {
+  background: var(--d18-paper-alt);
+}
+
+.site-nav a[aria-current='page'],
 .site-nav a.is-parent {
-  color: var(--d18-ink);
-  font-weight: 600;
+  border-left-color: var(--d18-accent);
+  background: var(--d18-paper-alt);
+  color: var(--d18-accent);
+  font-weight: 700;
 }
 
 /* Browsers without popover support: no button, the list sits under the brand. */
@@ -336,34 +481,69 @@ a:hover {
 
   .site-nav {
     display: flex;
-    gap: 1.4rem;
+    gap: 1.6rem;
   }
 
-  .site-nav a {
+  /* One row of links; the current section and, on theme pages, its parent are underlined in accent. */
+  .site-nav a,
+  .site-nav a[aria-current='page'],
+  .site-nav a.is-parent {
+    justify-content: center;
+    min-width: var(--target-min);
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--d18-muted);
     font-size: 0.9375rem;
+    font-weight: 400;
     white-space: nowrap;
+  }
+
+  .site-nav a .icon {
+    display: none;
+  }
+
+  .site-nav a:hover {
+    background: none;
+    color: var(--d18-ink);
+    text-decoration: underline;
+  }
+
+  .site-nav a[aria-current='page'],
+  .site-nav a.is-parent {
+    color: var(--d18-accent);
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: var(--d18-accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.55em;
   }
 }
 
+/* One dark band (guide 3B). */
 .site-footer {
   margin-top: 4rem;
-  border-top: 1px solid var(--d18-rule);
-  padding-block: 2rem 3rem;
+  padding-block: 1.25rem;
+  background: var(--d18-ink);
+  color: var(--d18-paper);
   font-size: 0.9375rem;
-  color: var(--d18-muted);
 }
 
 .site-footer__inner {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  gap: 1rem 2rem;
+  gap: 0.5rem 2rem;
 }
 
-.site-footer__title {
-  font-family: var(--font-display);
-  font-size: 1.4rem;
-  color: var(--d18-ink);
+.brand--footer {
+  color: var(--d18-paper);
+}
+
+.brand--footer .brand__name {
+  border-left-color: rgb(248 245 237 / 35%);
 }
 
 .site-footer ul {
@@ -375,13 +555,25 @@ a:hover {
   list-style: none;
 }
 
-.site-footer a {
+.site-footer a:not(.brand) {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-width: var(--target-min);
   min-height: 44px;
+  color: var(--d18-paper);
+  text-decoration: none;
 }
 
-/* A button that performs an action (Statisztika beállításai) but reads like the links beside it. */
+.site-footer a:not(.brand):hover {
+  text-decoration: underline;
+}
+
+.site-footer :focus-visible {
+  outline-color: var(--d18-paper);
+}
+
+/* A button that performs an action (Statisztikai beállítások) but reads like the links beside it. */
 .footer-link {
   display: inline-flex;
   align-items: center;
@@ -399,6 +591,16 @@ a:hover {
 
 .footer-link:hover {
   color: var(--d18-ink);
+}
+
+.site-footer .footer-link {
+  color: var(--d18-paper);
+  text-decoration: none;
+}
+
+.site-footer .footer-link:hover {
+  color: var(--d18-paper);
+  text-decoration: underline;
 }
 
 .footer-link[hidden] {
@@ -438,7 +640,7 @@ a:hover {
 
 .consent__status {
   margin-top: 0.5rem;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .consent__actions {
@@ -457,7 +659,7 @@ a:hover {
   border-radius: 4px;
   background: var(--d18-paper);
   color: var(--d18-ink);
-  font: 600 1rem/1 var(--font-text);
+  font: 700 1rem/1 var(--font-text);
   cursor: pointer;
 }
 
@@ -467,6 +669,33 @@ a:hover {
 
 .consent__button[hidden] {
   display: none;
+}
+
+/* Print: no menu or buttons; the dark footer becomes plain text. */
+@media print {
+  .menu-button,
+  .site-menu,
+  .skip-link,
+  .footer-link {
+    display: none !important;
+  }
+
+  .site-header {
+    position: static;
+  }
+
+  .site-footer,
+  .site-footer a:not(.brand),
+  .brand--footer {
+    background: none;
+    color: var(--d18-ink);
+  }
+
+  .button-primary {
+    background: none;
+    color: var(--d18-ink);
+    border: 1px solid var(--d18-ink);
+  }
 }
 
 /* Simple text pages (Impresszum) */
@@ -485,6 +714,23 @@ a:hover {
   margin-top: 1rem;
 }
 
+/* The author's introduction (guide 3D): a lead paragraph, then a rule before the operator row. */
+.page__lead {
+  padding-bottom: 1.75rem;
+  border-bottom: 1px solid var(--d18-rule);
+  font-size: 1.1875rem;
+  line-height: 1.55;
+}
+
+.page__lead + dl {
+  margin-top: 1.5rem;
+}
+
+/* Long addresses (the e-mail, the hosting URL) wrap instead of widening the page at 320px. */
+.page dd {
+  overflow-wrap: anywhere;
+}
+
 .page dl {
   display: grid;
   grid-template-columns: minmax(8rem, max-content) 1fr;
@@ -501,15 +747,34 @@ a:hover {
 }
 
 .page dt {
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .page dd {
   margin: 0;
 }
 
+/* Phones: each label above its value, so the values keep the full width. */
+@media (max-width: 479px) {
+  .page dl {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .page dd + dt {
+    margin-top: 0.75rem;
+  }
+}
+
 .notice {
   border-left: 3px solid var(--d18-sand);
   padding: 0.75rem 1rem;
   background: var(--d18-paper-alt);
+}
+
+@media (min-width: 940px) {
+  body {
+    font-size: 1.1875rem;
+    line-height: 1.47;
+  }
 }

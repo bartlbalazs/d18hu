@@ -14,25 +14,26 @@ OUT=src/fonts
 rm -f "$OUT"/*.woff2
 mkdir -p "$OUT"
 
+# Carlito drops its hinting: it is most of the file size, and current browsers render unhinted outlines well.
 faces=(
-  "cormorant-garamond:500-normal"
-  "cormorant-garamond:500-italic"
-  "source-sans-3:400-normal"
-  "source-sans-3:600-normal"
+  "cormorant-garamond:400-normal:"
+  "cormorant-garamond:400-italic:"
+  "carlito:400-normal:--no-hinting"
+  "carlito:700-normal:--no-hinting"
 )
 
 for face in "${faces[@]}"; do
-  family="${face%%:*}"
-  style="${face##*:}"
+  IFS=: read -r family style hinting <<<"$face"
   src="node_modules/@fontsource/${family}/files"
   uvx --from "$FONTTOOLS" --with "$BROTLI" pyftsubset "${src}/${family}-latin-${style}.woff2" \
-    --unicodes="$TEXT_UNICODES" --flavor=woff2 --layout-features="$FEATURES" \
+    --unicodes="$TEXT_UNICODES" --flavor=woff2 --layout-features="$FEATURES" ${hinting} \
     --output-file="${OUT}/${family}-latin-${style}.woff2"
   uvx --from "$FONTTOOLS" --with "$BROTLI" pyftsubset "${src}/${family}-latin-ext-${style}.woff2" \
-    --unicodes="$HU_UNICODES" --flavor=woff2 --layout-features="$FEATURES" \
+    --unicodes="$HU_UNICODES" --flavor=woff2 --layout-features="$FEATURES" ${hinting} \
     --output-file="${OUT}/${family}-hu-${style}.woff2"
 done
 
+rm -f "$OUT"/LICENSE-*.txt
 cp node_modules/@fontsource/cormorant-garamond/LICENSE "${OUT}/LICENSE-cormorant-garamond.txt"
-cp node_modules/@fontsource/source-sans-3/LICENSE "${OUT}/LICENSE-source-sans-3.txt"
+cp node_modules/@fontsource/carlito/LICENSE "${OUT}/LICENSE-carlito.txt"
 ls -l "$OUT"

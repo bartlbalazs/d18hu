@@ -5,14 +5,14 @@ interface Props {
   eras: Era[];
 }
 
-// Jump links to the four era openers. From 940px the bar sticks under the header; era-nav.ts marks the era
-// being read with aria-current="location".
+// Jump links to the four era openers, as a tinted band of four cells (guide 4B). From 940px the band sticks
+// under the header; era-nav.ts marks the era being read with aria-current="location".
 const { eras } = Astro.props;
 const label = (era: Era) => era.id.replace('-', '–');
 ---
 
 <nav class="era-nav" aria-label="Korszakok">
-  <ol class="container era-nav__list">
+  <ol class="container container--wide era-nav__list">
     {
       eras.map((era) => (
         <li>

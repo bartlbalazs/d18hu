@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import facade from '../../assets/facade4.png';
-import { icons } from '../lib/icons.ts';
+import { icon } from '../lib/icons.ts';
 import type { Era } from '../lib/site-data.ts';
 
 interface Props {
@@ -34,7 +34,7 @@ const [startYear, endYear] = era.id.split('-');
     <p class="era-opener__bottom kicker">
       <span>{String(era.number).padStart(2, '0')} / {String(total).padStart(2, '0')}</span>
       <a class="era-opener__next" href={`#esemenyek-${era.id}`}>
-        Tovább az eseményekhez <Fragment set:html={icons.arrowDown} />
+        Tovább az eseményekhez <Fragment set:html={icon('arrow-down')} />
       </a>
     </p>
   </div>
