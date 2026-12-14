@@ -1,0 +1,121 @@
+# Home page and themed timelines (specs/017-homepage-theme-timelines/contracts/themes-data.md).
+# Targets name an article section, an event (with the theme page it opens in) or a song;
+# the build turns them into addresses and stops if a target does not exist.
+
+opening:
+  kicker: Levéltári nyomozás
+  title: Ki tervezte ezt a házat?
+  teaser: >-
+    Több építészeti adatbázis 1910–1911-re teszi a ház tervezését.
+    Csakhogy Spitz János Ferenc és Schuller Laura bérháza már 1901 tavaszán megkapta a használhatási engedélyt.
+    A levéltárban előkerült alaprajzon pedig Mellinger Artúr építész bélyegzője és aláírása látszik.
+  linkLabel: A ház születésének története
+  figure: kep-5a
+  figureCaption: Részlet a módosított alaprajzból
+  target: { kind: article, page: epulet, fragment: mellinger }
+
+featured:
+  - kicker: 1902 és 1922
+    title: Egy vasutas két címtárban, húsz év különbséggel
+    target: { kind: article, page: lakok, fragment: petrovits-robert }
+  - kicker: '1904'
+    title: A tanár, aki repülőgépet akart építeni
+    target: { kind: event, id: 1904-jul-1-jul-10-nyoma-vesz-budapesten-tarcsai, theme: bunugyek }
+  - kicker: '1924'
+    title: A ház egyik vállalkozója indult a párizsi olimpián?
+    target: { kind: event, id: 1924-jul-26-a-parizsi-olimpia-tandemversenyeben, theme: sport-tudomany }
+  - kicker: 1945. január
+    title: Razzia a ház pincéjében
+    target: { kind: event, id: 1945-jan-15-vagy-17-denes-mari-visszaemlekezese-szerint, theme: haboru }
+  - kicker: '1947'
+    title: Rádióüzenet Moszkvából a Dembinszky utca 18.-ba
+    target: { kind: event, id: 1947-jun-30-a-moszkvai-radio-hadifogoly, theme: haboru }
+
+themes:
+  - slug: epites
+    title: Építés és tulajdon
+    shortLabel: Építés
+    teaser: Az első terven kagylók díszítették volna az ablakokat. Ma emberarcok néznek le az utcára.
+    intro: >-
+      1899 tavaszán Spitz János Ferenc és Schuller Laura két tulajdonostársukkal együtt eladta a telket Márkus Géza építésznek,
+      másfél évvel később viszont ők ketten vették vissza árverésen.
+      Telekkönyvi bejegyzések, tervlapok és házjegyzékek mutatják, hogyan épült fel és alakult tovább a ház
+      egészen a nagy lakások ötvenes évekbeli felosztási tervéig.
+    relatedPages: [epulet, epitok]
+    relatedThemes: [utca, reklamok]
+  - slug: haboru
+    title: Háború és 1944
+    shortLabel: Háború és 1944
+    teaser: A ház felkerült a csillagos házak listájára. Hónapokkal később már újsághirdetésben keresték az eltűnteket.
+    intro: >-
+      1944 nyarán két hatósági jegyzéken is szerepelt a Dembinszky utca 18. Kijelölték csillagos háznak,
+      a zsidó ipartelepek jegyzéke pedig ezen a címen tartotta nyilván Flam Jakab parkettázó telephelyét.
+      A válogatás az első zsidótörvénytől a deportálásokon, a pincei razzián és a keresőhirdetéseken át
+      a háború utáni évekig követi a ház legsúlyosabb időszakát.
+    relatedPages: [lakok, epulet]
+    relatedThemes: [utca, epites]
+  - slug: bunugyek
+    title: Bűnügyek és rejtélyek
+    shortLabel: Bűnügyek
+    teaser: Egy tanár eltűnése, egy asszony három napja és a III/3 lakójának nyomai a levéltárban.
+    intro: >-
+      Wágner Ferenc rabtörzskönyvéből még azt is tudjuk, melyik ajtó mögött lakott a harmadik emeleten,
+      máshol pedig vásári csalások, 1919-es ügyészségi akták és egy bankper őrzik a házhoz kötődő nevek nyomát.
+      Nyitott rejtélyek is helyet kaptak: Tarcsai Viktor 1904-es eltűnéséről csak egy rövid újsághír maradt fenn.
+      Felesége balesettől tartott, bűncselekményre pedig nincs bizonyíték.
+    relatedPages: [lakok]
+    relatedThemes: [sport-tudomany, reklamok]
+  - slug: sport-tudomany
+    title: Sport, autók és tudomány
+    shortLabel: Sport és tudomány
+    teaser: Egy név bukkant fel a ház irataiban, a párizsi olimpián és egy kisautó történetében.
+    intro: >-
+      A Spitz szabócég vívó- és kerékpárhirdetéseitől a repülőgép-kísérleteken át a húszas évek autós vállalkozóiig
+      sokféle sportbeli és technikai ambíció kapcsolódott a házhoz.
+      A párizsi olimpián induló Uhereczky Ferenc valószínűleg azonos volt az 1924-ben itt feltűnő vállalkozóval,
+      tizenöt évvel később pedig már három fiatal egyetemi kutatót is a 18-as címhez kötöttek az iratok.
+    relatedPages: [lakok, epitok]
+    relatedThemes: [reklamok, bunugyek]
+  - slug: reklamok
+    title: Régi reklámok és mesterségek
+    shortLabel: Reklámok
+    teaser: Drescher Lipót többféle színben kínált női hócipőket. A hirdetésben a harmadik emelet ötös lakás címét adta meg.
+    intro: >-
+      A Dembinszky utca 4. második emeletéről 1901-ben két asszony is takarítást vállalt,
+      a következő nyáron pedig egy szépírású ember kérvények megírását.
+      Az apróhirdetések és címtárak hét évtizeden át mutatják, miből éltek az emberek a 18-as házban és a szomszédos kapuk alatt:
+      mázolók és orvosok, cipész, zenegép-árus, parkettázó és harmonikajavító váltja egymást a lapokon.
+    relatedPages: [lakok, epitok]
+    relatedThemes: [sport-tudomany, zene]
+  - slug: utca
+    title: Az utca és a közlekedés
+    shortLabel: Utca és közlekedés
+    teaser: A piros 12-es busz útvonalát és a sarkon készült fényképeket követve végigjárhatjuk a régi utcát.
+    intro: >-
+      1929 nyarán néhány hétig délutánonként átszállás nélkül vitt busz a Dembinszky utcából egészen az Angol Parkig,
+      de a jegybevétel még a járat költségeit sem fedezte.
+      A válogatás ilyen közlekedési fordulatokból, utcai eseményekből és korabeli fényképekből rakja össze,
+      hogyan változott a ház környéke a névadástól a hatvanas évek felvonulásaiig.
+    relatedPages: [nevado, epulet]
+    relatedThemes: [epites, zene]
+  - slug: zene
+    title: Mit hallgatott Budapest?
+    shortLabel: Zene
+    teaser: Az *Őszi rózsa* és az Illés között egy egész város zenei ízlése változott meg.
+    intro: >-
+      A ház lakóinak kedvenc dalait nem ismerjük, azt viszont ma is meghallgathatjuk, mi szólt körülöttük
+      Budapest színpadain, gramofonjain és rádióiban.
+      A nyolc felvétel a századforduló kottáitól és operettjeitől Karády Katalin háborús dalán át
+      az 1968-as Táncdalfesztiválig kíséri végig az idővonal korszakait.
+    relatedPages: [lakok]
+    relatedThemes: [reklamok, utca]
+
+articles:
+  - page: epulet
+    teaser: Mit árulnak el a régi tervek a mai házról?
+  - page: epitok
+    teaser: A telek gazdái, az építész és az építőmester nyomában.
+  - page: lakok
+    teaser: Kik laktak itt, és mi maradt fenn róluk a nevükön kívül?
+  - page: nevado
+    teaser: Hogyan került egy lengyel tábornok neve egy pesti utcatáblára?

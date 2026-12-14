@@ -26,12 +26,21 @@ export function renderInlineHtml(nodes: PhrasingContent[], options: InlineRender
 
 /** Renders text that must be exactly one paragraph of inline Markdown, e.g. one source-criticism paragraph. */
 export function renderInlineMarkdown(text: string, options: InlineRenderOptions = {}): string {
+  return renderInlineHtml(parseSingleParagraph(text), options);
+}
+
+/** The plain text of one paragraph of inline Markdown, e.g. for a meta description. */
+export function inlineMarkdownToText(text: string): string {
+  return toPlainText(parseSingleParagraph(text));
+}
+
+function parseSingleParagraph(text: string): PhrasingContent[] {
   const tree = unified().use(remarkParse).use(remarkGfm).parse(text) as Root;
   const [paragraph] = tree.children;
   if (tree.children.length !== 1 || paragraph.type !== 'paragraph') {
     throw new InlineRenderError('must be a single paragraph of inline Markdown');
   }
-  return renderInlineHtml(paragraph.children, options);
+  return paragraph.children;
 }
 
 function renderNode(node: PhrasingContent, options: InlineRenderOptions): string {

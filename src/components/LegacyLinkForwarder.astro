@@ -1,0 +1,28 @@
+---
+import moved from '../lib/legacy/moved-anchors.json';
+
+// Links shared before the full timeline moved to /idovonal/ point at /#<id>. The fragment never reaches the
+// server, so this script, in the head of / only, sends a known old target to the same place on /idovonal/.
+// The list is frozen (specs/017-homepage-theme-timelines/contracts/legacy-links.md); "<id>-cim" title anchors
+// of listed cards are accepted by rule. location.replace leaves no history entry, so Back never loops.
+---
+
+<script is:inline define:vars={{ moved }}>
+  var known = new Set(moved);
+  function forward() {
+    var raw = location.hash.slice(1);
+    if (!raw) return;
+    var id;
+    try {
+      id = decodeURIComponent(raw);
+    } catch (error) {
+      return;
+    }
+    var card = id.slice(-4) === '-cim' ? id.slice(0, -4) : '';
+    if (known.has(id) || (card && known.has(card))) {
+      location.replace('/idovonal/' + location.search + location.hash);
+    }
+  }
+  forward();
+  addEventListener('hashchange', forward);
+</script>

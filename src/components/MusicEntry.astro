@@ -6,12 +6,17 @@ import type { MusicEntry } from '../lib/timeline/music.ts';
 
 interface Props {
   entry: MusicEntry;
+  /** h3 on the music page, where the era label is the h2; h4 under the full timeline's era headings. */
+  headingLevel?: 3 | 4;
+  /** On the music page: the same song on the full timeline, linked at the end of the card with the page's top. */
+  fullTimelineHref?: string;
 }
 
 // Every song uses this one card; only the content differs. It is a timeline row but not an event: no
 // data-event-id, so counts, statistics and JSON-LD stay events only. data-category puts it in the Környék step.
 // The year sits in the date column like every event's date.
-const { entry } = Astro.props;
+const { entry, headingLevel = 4, fullTimelineHref } = Astro.props;
+const Heading = headingLevel === 3 ? 'h3' : 'h4';
 const titleId = `${entry.anchor}-cim`;
 const media = entry.media;
 const mediaCredit = media ? [media.caption, media.credit].filter(Boolean).join(' · ') : '';
@@ -27,7 +32,7 @@ const hasSourcesPanel = entry.sources.length > 0 || entry.recordingNote !== '' |
       <p class="music__kicker kicker">
         <span class="music__kicker-icon" set:html={icons.music} />Mit hallgatott Budapest?
       </p>
-      <h4 class="music__title" id={titleId}>{entry.title}</h4>
+      <Heading class="music__title" id={titleId}>{entry.title}</Heading>
       <p class="music__credit">{entry.credit}</p>
       {
         media && (
@@ -124,6 +129,17 @@ const hasSourcesPanel = entry.sources.length > 0 || entry.recordingNote !== '' |
           )
         }
       </div>
+      {
+        fullTimelineHref && (
+          <p class="event__more">
+            <a href={fullTimelineHref}>
+              A teljes idővonalon<span class="visually-hidden">: {entry.title}</span>
+            </a>
+            {' · '}
+            <a href="#tema-eleje">A téma elejére</a>
+          </p>
+        )
+      }
     </div>
   </article>
 </li>

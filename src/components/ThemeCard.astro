@@ -1,0 +1,20 @@
+---
+interface Props {
+  href: string;
+  title: string;
+  /** Trusted HTML: inline Markdown rendered at build time. */
+  teaserHtml: string;
+  /** Shown under the teaser, e.g. „27 esemény”. */
+  count?: string;
+  class?: string;
+}
+
+// One theme as a single link: on the home page and at the end of each theme page.
+const { href, title, teaserHtml, count, class: className } = Astro.props;
+---
+
+<a class:list={['theme-card', className]} href={href}>
+  <span class="theme-card__title">{title}</span>
+  <span class="theme-card__teaser" set:html={teaserHtml} />
+  {count && <span class="theme-card__count">{count}</span>}
+</a>

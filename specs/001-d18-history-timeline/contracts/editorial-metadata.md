@@ -17,6 +17,10 @@ SiteConfig, EditorialAudit). This contract fixes the author-facing rules.
 - `sourceCriticism` (optional): a list of one or more paragraphs of inline Markdown. The card shows
   them in a closed „Forráskritika és pontosítások” section. Rules:
   [015 source-criticism field](../../015-source-criticism-disclosure/contracts/source-criticism-field.md).
+- `themes` (optional): a list of one or more distinct event theme slugs, `epites`, `haboru`,
+  `bunugyek`, `sport-tudomany`, `reklamok` or `utca`. The event then also shows on those theme
+  pages, in full-timeline order. `zene` is not an event theme. Rules:
+  [017 themes data](../../017-homepage-theme-timelines/contracts/themes-data.md).
 - Never put internal research PDF names or paths here; `sourceUrl` must be a public
   `https://` archive record.
 

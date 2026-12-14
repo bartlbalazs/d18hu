@@ -1,6 +1,6 @@
 // Progressive enhancement only: the inline script in ScopeSlider.astro has already set the starting scope,
 // and CSS does the hiding. This script moves the slider, keeps the reader's place, widens for links and,
-// with statistics consent, remembers the setting.
+// with statistics consent, remembers the setting the reader chose.
 import { CONSENT_STORAGE_KEY, resolveConsent, type ConsentState } from '../lib/statistics/consent.ts';
 import {
   DEFAULT_SCOPE,
@@ -22,6 +22,7 @@ if (panel && range) {
   const events = [...document.querySelectorAll<HTMLElement>('.event')];
   // Music cards are timeline rows too, but not events: they don't count in the announcement.
   const historyEvents = events.filter((event) => !event.classList.contains('event--music'));
+  const songCards = events.filter((event) => event.classList.contains('event--music'));
   const isRendered = (element: Element) => element.getClientRects().length > 0;
   const headerLine = () => parseFloat(getComputedStyle(root).getPropertyValue('--header-height')) + 8;
 
@@ -80,7 +81,10 @@ if (panel && range) {
     syncRange();
     store();
     scheduleVisibility();
-    if (announce && status) status.textContent = `${SCOPE_LABELS[scope]}: ${historyEvents.filter(isRendered).length} esemény`;
+    if (announce && status) {
+      const songs = songCards.filter(isRendered).length;
+      status.textContent = `${SCOPE_LABELS[scope]}: ${historyEvents.filter(isRendered).length} esemény${songs > 0 ? ` és ${songs} dal` : ''}`;
+    }
   };
 
   range.addEventListener('input', () => apply(SCOPES[Number(range.value)], { announce: true }));
@@ -90,19 +94,33 @@ if (panel && range) {
     if (tick) apply(SCOPES[Number(tick.dataset.scopeStep)], { announce: true });
   });
 
-  // The browser can't scroll to a hidden event, so widen just enough to show it, then scroll.
-  const revealLinkedEvent = () => {
-    const target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
-    const event = target?.closest<HTMLElement>('.event');
-    if (!target || !event || isRendered(event)) return;
-    const needed = narrowestScopeFor(event.dataset.category as Category);
-    if (SCOPES.indexOf(needed) > SCOPES.indexOf(current)) {
-      current = needed;
-      root.dataset.scope = needed;
-      syncRange();
-      store();
+  // Old links and theme cards land here. The browser can't scroll to a hidden event, so widen just enough to
+  // show it, for this visit only: the reader's saved setting stays. Then bring the title into view and focus it.
+  const legend = document.querySelector<HTMLDetailsElement>('details#jelmagyarazat');
+  const arrive = () => {
+    let id: string;
+    try {
+      id = decodeURIComponent(location.hash.slice(1));
+    } catch {
+      return;
+    }
+    const target = id ? document.getElementById(id) : null;
+    if (!target) return;
+    if (legend?.contains(target)) legend.open = true;
+    const event = target.closest<HTMLElement>('.event');
+    if (event && !isRendered(event)) {
+      const needed = narrowestScopeFor(event.dataset.category as Category);
+      if (SCOPES.indexOf(needed) > SCOPES.indexOf(current)) {
+        current = needed;
+        root.dataset.scope = needed;
+        syncRange();
+        scheduleVisibility();
+      }
     }
     target.scrollIntoView();
+    const focusTarget = (event && document.getElementById(`${event.id}-cim`)) || target;
+    if (focusTarget.tabIndex < 0 && !focusTarget.hasAttribute('tabindex')) focusTarget.setAttribute('tabindex', '-1');
+    focusTarget.focus({ preventScroll: true });
   };
 
   document.addEventListener('d18:consent', (event) => {
@@ -154,7 +172,9 @@ if (panel && range) {
   window.addEventListener('load', scheduleVisibility);
 
   syncRange();
-  revealLinkedEvent();
-  window.addEventListener('hashchange', revealLinkedEvent);
+  arrive();
+  // Chrome's own fragment handling at load moves focus back to the body, so arrive again once loaded.
+  if (document.readyState !== 'complete') window.addEventListener('load', arrive, { once: true });
+  window.addEventListener('hashchange', arrive);
   updateVisibility();
 }

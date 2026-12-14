@@ -9,8 +9,11 @@ const categoryExplanations = {
 } as const;
 ---
 
-<section class="container legend rule-top" aria-labelledby="jelmagyarazat">
-  <h2 class="legend__title" id="jelmagyarazat">Jelmagyarázat</h2>
+<section class="container legend" aria-label="Jelmagyarázat">
+  <p class="legend__short">Az ikonok a történet léptékét és az állítások bizonyosságát jelzik.</p>
+  <details class="legend__details" id="jelmagyarazat">
+    <summary class="legend__toggle"><h2 class="legend__title">Jelmagyarázat</h2></summary>
+    <div class="legend__body">
   <div class="legend__group">
     <h3>A történet léptékei</h3>
     <p class="legend__intro">Az idővonalon minden esemény mellett nagy ikon jelzi a léptékét.</p>
@@ -71,4 +74,6 @@ const categoryExplanations = {
       fokozattól kezdve látszanak.
     </p>
   </div>
+    </div>
+  </details>
 </section>

@@ -1,0 +1,209 @@
+/* Home page only (imported by src/pages/index.astro). Mobile first: one column, two from 940px. */
+
+/* ---------- Opening: the house and its authorship question ---------- */
+.home-opening {
+  padding-block: 2rem 2.5rem;
+}
+
+.home-opening__grid {
+  display: grid;
+  gap: 2rem;
+}
+
+.home-title {
+  font-size: clamp(3rem, 12vw, 5.2rem);
+  margin-block: 0.5rem 1.75rem;
+}
+
+.home-title em {
+  display: block;
+  font-style: italic;
+  color: var(--d18-walnut);
+}
+
+.home-opening__kicker {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--d18-rule);
+}
+
+.home-opening__title {
+  font-size: clamp(1.9rem, 6vw, 2.6rem);
+  margin-block: 0.35rem 0.85rem;
+}
+
+.home-opening__teaser {
+  max-width: 52ch;
+}
+
+.home-opening__action {
+  margin-top: 1.5rem;
+}
+
+/* The page's one prominent button. */
+.home-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.6rem 1.2rem;
+  border-radius: 2px;
+  background: var(--d18-walnut);
+  color: var(--d18-paper);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.home-button:hover {
+  background: var(--d18-ink);
+  color: var(--d18-paper);
+}
+
+.home-quicklinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.6rem;
+  margin-top: 0.75rem;
+  color: var(--d18-muted);
+}
+
+.home-quicklinks a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* One image pair: the façade, with the plan detail laid over its lower left corner. The plan is never
+   cropped, so the whole stamp shows. One caption names both. */
+.home-pair {
+  margin: 0;
+}
+
+.home-pair__images {
+  position: relative;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.home-pair img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.home-pair__facade {
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: 50% 30%;
+  filter: saturate(0.85);
+}
+
+.home-pair__plan {
+  border: 1px solid var(--d18-rule);
+  background: var(--d18-paper-deep);
+  box-shadow: 0 10px 24px -14px rgb(41 37 33 / 45%);
+}
+
+.home-pair figcaption {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 0.6rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--d18-muted);
+}
+
+/* Overlap only where both images stay large enough to read; narrow screens and large text stack them. */
+@media (min-width: 22.5em) {
+  .home-pair__images {
+    gap: 0;
+  }
+
+  .home-pair__plan {
+    position: absolute;
+    left: -0.5rem;
+    bottom: 1rem;
+    width: 72%;
+  }
+}
+
+/* ---------- Sections ---------- */
+.home-section {
+  padding-block: 2.5rem 0.5rem;
+  border-top: 1px solid var(--d18-rule);
+}
+
+.home-section h2 {
+  font-size: clamp(1.8rem, 5vw, 2.3rem);
+  margin-bottom: 1.25rem;
+}
+
+.home-stories,
+.home-articles {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Each row is one link: date and title read together. */
+.home-story {
+  display: grid;
+  gap: 0.15rem;
+  padding-block: 0.85rem;
+  border-bottom: 1px solid var(--d18-rule);
+  color: var(--d18-ink);
+  text-decoration: none;
+}
+
+.home-stories li:first-child .home-story {
+  border-top: 1px solid var(--d18-rule);
+}
+
+/* The next section's top rule closes the list. */
+.home-stories li:last-child .home-story,
+.home-articles li:last-child .home-article {
+  display: grid;
+  gap: 0.1rem;
+  padding-block: 0.8rem;
+  border-bottom: 1px solid var(--d18-rule);
+  color: var(--d18-ink);
+  text-decoration: none;
+}
+
+.home-article__title {
+  font-weight: 600;
+  color: var(--d18-walnut);
+}
+
+.home-article:hover .home-article__title {
+  text-decoration: underline;
+}
+
+.home-article__teaser {
+  color: var(--d18-muted);
+}
+
+.home-sources p {
+  max-width: 62ch;
+}
+
+.home-sources p + p {
+  margin-top: 0.75rem;
+}
+
+@media (min-width: 940px) {
+  .home-opening {
+    padding-block: 3rem 3.5rem;
+  }
+
+  .home-opening__grid {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 3rem;
+  }
+
+  .home-pair__plan {
+    left: -2.5rem;
+    width: 78%;
+  }
+}

@@ -72,12 +72,12 @@ export function buildingNode(
       .filter((event) => event.category === 'house' && event.sortStart)
       .map((event) => ({
         '@type': 'Event',
-        '@id': absoluteUrl(`/#${event.id}`, site),
+        '@id': absoluteUrl(`/idovonal/#${event.id}`, site),
         name: event.title ?? event.dateLabel,
         startDate: event.sortStart,
         ...(event.sortEnd ? { endDate: event.sortEnd } : {}),
         location: { '@id': absoluteUrl('/#building', site) },
-        url: absoluteUrl(`/#${event.id}`, site),
+        url: absoluteUrl(`/idovonal/#${event.id}`, site),
       })),
   };
 }

@@ -1,19 +1,13 @@
 ---
-import type { Era } from '../lib/site-data.ts';
+import { GLOBAL_PAGES } from '../lib/nav/pages.ts';
 
 interface Props {
-  eras: Era[];
   currentPath: string;
 }
 
-const { eras, currentPath } = Astro.props;
-const pages = [
-  { href: '/epulet/', label: 'Épület' },
-  { href: '/epitok/', label: 'Építők' },
-  { href: '/lakok/', label: 'Lakók' },
-  { href: '/nevado/', label: 'Névadó' },
-  { href: '/impresszum/', label: 'Impresszum' },
-];
+// Theme pages sit under /idovonal/: there Idővonal is marked as the parent section, not as the current page.
+const { currentPath } = Astro.props;
+const isParent = (href: string) => href !== currentPath && href === '/idovonal/' && currentPath.startsWith(href);
 ---
 
 <header class="site-header">
@@ -25,24 +19,15 @@ const pages = [
     <nav aria-label="Fő navigáció">
       <button class="menu-button" type="button" popovertarget="fomenu">Menü</button>
       <div class="site-menu" id="fomenu" popover>
-        <p class="site-menu__heading" id="menu-korszakok">Korszakok</p>
-        <ul class="site-nav" aria-labelledby="menu-korszakok">
+        <ul class="site-nav">
           {
-            eras.map((era) => (
+            GLOBAL_PAGES.map((page) => (
               <li>
-                <a href={`/#korszak-${era.id}`} aria-label={`${era.id.replace('-', '–')}: ${era.title}`}>
-                  {era.id.replace('-', '–')}
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-        <p class="site-menu__heading" id="menu-oldalak">Oldalak</p>
-        <ul class="site-nav site-nav--pages" aria-labelledby="menu-oldalak">
-          {
-            pages.map((page) => (
-              <li>
-                <a href={page.href} aria-current={currentPath === page.href ? 'page' : undefined}>
+                <a
+                  href={page.href}
+                  class:list={{ 'is-parent': isParent(page.href) }}
+                  aria-current={currentPath === page.href ? 'page' : undefined}
+                >
                   {page.label}
                 </a>
               </li>

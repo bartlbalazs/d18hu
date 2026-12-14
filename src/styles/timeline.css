@@ -1,72 +1,93 @@
-/* ---------- Hero ---------- */
-.hero {
-  display: grid;
-  gap: 1.5rem;
+/* ---------- Full timeline: page header, view count, era bar ---------- */
+.timeline-intro {
   padding-block: 2rem 1.5rem;
 }
 
-.hero h1 {
-  font-size: clamp(3rem, 12vw, 5.6rem);
-  margin-block: 0.75rem 1rem;
-  color: var(--d18-ink);
+.timeline-intro h1 {
+  font-size: clamp(2.6rem, 9vw, 4.2rem);
+  margin-block: 0.5rem 0.75rem;
 }
 
-.hero h1 em {
-  display: block;
-  font-style: italic;
-  color: var(--d18-walnut);
+.timeline-intro__lead {
+  max-width: 52ch;
+  color: var(--d18-muted);
 }
 
-.hero__subtitle {
-  font-family: var(--font-display);
-  font-size: clamp(1.35rem, 4vw, 1.75rem);
-  line-height: 1.25;
-  max-width: 26ch;
+.timeline-intro__count {
+  margin-top: 0.75rem;
+  font-weight: 600;
 }
 
-.hero__arc {
-  margin-top: 1.25rem;
-  max-width: 44ch;
+.timeline-view {
+  padding-block: 0.5rem 1rem;
   color: var(--d18-muted);
   font-size: 0.9375rem;
 }
 
-.hero__figure {
-  margin: 0;
+/* The era bar: plain links that wrap on a phone; from 940px it stays under the header while reading. */
+.era-nav {
+  --era-nav-height: 3.25rem;
+  border-block: 1px solid var(--d18-rule);
+  background: var(--d18-paper);
 }
 
-.hero__figure img {
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  object-position: 50% 30%;
-  filter: saturate(0.85);
-}
-
-@media (min-width: 760px) {
-  .hero {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    align-items: center;
-    gap: 2.5rem;
-    padding-block: 3rem 2rem;
-  }
-
-  .hero__figure img {
-    aspect-ratio: 4 / 5;
-    max-height: 34rem;
-  }
-}
-
-.hero-band {
+.era-nav__list {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.25rem 1rem;
-  padding-block: 0.75rem;
-  border-block: 1px solid var(--d18-rule);
+  align-items: center;
+  gap: 0 1.5rem;
+  min-height: var(--era-nav-height);
+  margin-block: 0;
+  padding: 0;
+  list-style: none;
 }
 
-/* ---------- Figures (shared by hero and events) ---------- */
+.era-nav a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--d18-muted);
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+}
+
+.era-nav a:hover {
+  color: var(--d18-ink);
+  text-decoration: underline;
+}
+
+/* The era being read (set by era-nav.ts): a dot in the gap before the label, so nothing shifts. */
+.era-nav a[aria-current='location'] {
+  color: var(--d18-ink);
+  font-weight: 600;
+}
+
+.era-nav a[aria-current='location']::before {
+  content: '';
+  position: absolute;
+  left: -0.75em;
+  top: calc(50% - 0.2em);
+  width: 0.4em;
+  height: 0.4em;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+@media (min-width: 940px) {
+  .era-nav {
+    position: sticky;
+    top: var(--header-height);
+    z-index: 9;
+  }
+
+  /* Anchors on the full timeline also clear the sticky era bar. */
+  html:has(.era-nav) [id] {
+    scroll-margin-top: calc(var(--header-height) + 3.25rem + 1rem);
+  }
+}
+
+/* ---------- Figures (shared by story pages and events) ---------- */
 .evidence {
   margin: 0;
 }
@@ -114,15 +135,305 @@
   background: var(--d18-paper-deep);
 }
 
-/* ---------- Legend ---------- */
-.legend {
+/* ---------- Theme pages and theme cards ---------- */
+.theme-header {
+  padding-block: 2rem 1.25rem;
+}
+
+.theme-header h1 {
+  font-size: clamp(2.4rem, 8vw, 3.8rem);
+  margin-block: 0.5rem 1rem;
+}
+
+.theme-header__intro {
+  max-width: 62ch;
+  font-size: 1.125rem;
+}
+
+.theme-header__related {
+  margin-top: 1rem;
+  color: var(--d18-muted);
+}
+
+.theme-header__related a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.theme-header__related-label {
+  font-weight: 600;
+  margin-right: 0.35rem;
+}
+
+.theme-selection__era {
+  margin-block: 2.5rem 1rem;
+  font-family: var(--font-text);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--d18-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.theme-selection__era:first-child {
+  margin-top: 1.5rem;
+}
+
+/* On theme pages: back to the full timeline and to the top of the theme, after the sources. */
+.event__more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.5rem;
+  margin-top: 0.5rem;
+  font-size: 0.9375rem;
+  color: var(--d18-muted);
+}
+
+.event__more a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.theme-footer {
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--d18-rule);
+}
+
+.theme-footer h2 {
+  font-size: clamp(1.8rem, 5vw, 2.3rem);
+  margin-bottom: 1.25rem;
+}
+
+.theme-footer__all {
+  margin-top: 1rem;
+}
+
+.theme-footer__all a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+/* A theme as one link: on the home page and at the end of each theme page. */
+.theme-cards {
   display: grid;
-  gap: 1.5rem;
-  padding-block: 2rem;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.theme-card {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  height: 100%;
+  padding: 1.1rem 1.25rem;
+  background: var(--d18-paper-alt);
+  border: 1px solid var(--d18-rule);
+  color: var(--d18-ink);
+  text-decoration: none;
+}
+
+.theme-card:hover {
+  border-color: var(--d18-sand);
+  color: var(--d18-ink);
+}
+
+.theme-card__title {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1.15;
+}
+
+.theme-card:hover .theme-card__title {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+.theme-card__teaser {
+  color: var(--d18-muted);
+  font-size: 0.9375rem;
+}
+
+.theme-card__count {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--d18-walnut);
+}
+
+.theme-card--all {
+  background: none;
+}
+
+@media (min-width: 940px) {
+  .theme-cards {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* ---------- Local menu „Az idővonal témái” ---------- */
+.subnav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0 1.25rem;
+  padding-block: 0.25rem 0.75rem;
+}
+
+.subnav__home {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+.subnav__switch {
+  flex: 1 1 14rem;
+}
+
+.subnav__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.4rem;
+  min-height: 44px;
+  list-style: none;
+  color: var(--d18-walnut);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.subnav__summary::-webkit-details-marker {
+  display: none;
+}
+
+.subnav__summary::after {
+  content: '';
+  width: 0.45rem;
+  height: 0.45rem;
+  margin: -0.2rem 0 0 0.3rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  rotate: 45deg;
+}
+
+.subnav__switch[open] .subnav__summary::after {
+  margin-top: 0.25rem;
+  rotate: -135deg;
+}
+
+.subnav__current {
+  color: var(--d18-ink);
+}
+
+.subnav__list {
+  margin: 0;
+  padding: 0 0 0.5rem;
+  list-style: none;
+}
+
+.subnav__list a {
+  display: flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--d18-muted);
+  text-decoration: none;
+}
+
+.subnav__list a:hover,
+.subnav__list a[aria-current='page'] {
+  color: var(--d18-ink);
+  text-decoration: underline;
+}
+
+.subnav__list a[aria-current='page'] {
+  font-weight: 600;
+}
+
+/* Wide screens: the list as a wrapping row, no summary. Browsers without ::details-content keep the disclosure. */
+@media (min-width: 940px) {
+  @supports selector(::details-content) {
+    .subnav__home,
+    .subnav__summary {
+      display: none;
+    }
+
+    .subnav__switch::details-content {
+      display: block;
+      content-visibility: visible;
+    }
+
+    .subnav__list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 1.25rem;
+      padding: 0;
+    }
+  }
+}
+
+/* ---------- Legend ---------- */
+/* A short line stays visible; the full legend is a closed disclosure that #jelmagyarazat links open. */
+.legend {
+  padding-block: 1.5rem;
+}
+
+.legend__short {
+  color: var(--d18-muted);
+}
+
+.legend__toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  margin-top: 0.5rem;
+  list-style: none;
+  color: var(--d18-walnut);
+  cursor: pointer;
+}
+
+.legend__toggle::-webkit-details-marker {
+  display: none;
+}
+
+/* The same chevron as the source criticism: down while closed, up while open. */
+.legend__toggle::after {
+  content: '';
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-top: -0.25rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  rotate: 45deg;
+}
+
+.legend__details[open] .legend__toggle::after {
+  margin-top: 0.3rem;
+  rotate: -135deg;
+}
+
+.legend__toggle:hover {
+  color: var(--d18-ink);
 }
 
 .legend__title {
-  font-size: 1.9rem;
+  font-size: 1.6rem;
+  color: inherit;
+}
+
+.legend__body {
+  display: grid;
+  gap: 1.5rem;
+  padding-block: 1rem 0.5rem;
 }
 
 .legend__group h3 {
@@ -209,12 +520,11 @@
 }
 
 @media (min-width: 760px) {
-  .legend {
+  .legend__body {
     grid-template-columns: 1fr 1fr;
     column-gap: 3rem;
   }
 
-  .legend__title,
   .legend__group--music,
   .legend__group--scope {
     grid-column: 1 / -1;
@@ -763,10 +1073,10 @@
   font-weight: 600;
 }
 
-/* html[data-scope] is set by the inline script in ScopeSlider.astro, so it also means "JavaScript runs":
+/* html[data-js] is set by an inline script before the cards are parsed (ScopeSlider.astro, the music page):
    the in-page button then replaces the no-JS link without a layout shift. */
-html:not([data-scope]) .music__play,
-html[data-scope] .music__external {
+html:not([data-js]) .music__play,
+html[data-js] .music__external {
   display: none;
 }
 
@@ -1103,12 +1413,14 @@ body.music-player-visible {
   }
 
   .music__sources::details-content,
-  .event__criticism::details-content {
+  .event__criticism::details-content,
+  .legend__details::details-content {
     display: block;
     content-visibility: visible;
   }
 
-  .event__criticism-toggle::after {
+  .event__criticism-toggle::after,
+  .legend__toggle::after {
     display: none !important;
   }
 
@@ -1258,7 +1570,7 @@ html:has(#fomenu:popover-open, .pswp--open, #statisztika:not([hidden])) .scope-t
   }
 }
 
-/* Hidden until the script has placed them, so neither shows over the hero on the first paint. */
+/* Hidden until the script has placed them, so neither shows over the page header on the first paint. */
 html[data-scope] .scope-toggle:not([data-visible="true"]) {
   opacity: 0;
   visibility: hidden;

@@ -7,11 +7,16 @@ import EvidenceFigure from './EvidenceFigure.astro';
 
 interface Props {
   event: TimelineEvent;
+  /** h3 on theme pages, where the era label is the h2; h4 under the full timeline's era headings. */
+  headingLevel?: 3 | 4;
+  /** On theme pages: the same event on the full timeline, linked at the end of the card with the theme's top. */
+  fullTimelineHref?: string;
 }
 
 // Source criticism sits in a closed native disclosure, after the figure and before the sources, which stay
 // visible (specs/015-source-criticism-disclosure/contracts/card-disclosure.md).
-const { event } = Astro.props;
+const { event, headingLevel = 4, fullTimelineHref } = Astro.props;
+const Heading = headingLevel === 3 ? 'h3' : 'h4';
 const category = CATEGORY_DISPLAY[event.category];
 const confidence = event.confidence ? CONFIDENCE_DISPLAY[event.confidence] : undefined;
 const titleId = `${event.id}-cim`;
@@ -54,7 +59,7 @@ const imageSource =
         )
       }
     </p>
-    {event.title && <h4 class="event__title" id={titleId}>{event.title}</h4>}
+    {event.title && <Heading class="event__title" id={titleId}>{event.title}</Heading>}
     <p class="event__text" set:html={event.descriptionHtml} />
     {
       event.highlight && (
@@ -108,6 +113,17 @@ const imageSource =
               </a>
             ),
           )}
+        </p>
+      )
+    }
+    {
+      fullTimelineHref && (
+        <p class="event__more">
+          <a href={fullTimelineHref}>
+            A teljes idővonalon<span class="visually-hidden">: {event.title ?? event.dateLabel}</span>
+          </a>
+          {' · '}
+          <a href="#tema-eleje">A téma elejére</a>
         </p>
       )
     }

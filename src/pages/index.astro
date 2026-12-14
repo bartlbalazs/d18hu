@@ -1,98 +1,163 @@
 ---
-import { getImage } from 'astro:assets';
+import { getImage, Picture } from 'astro:assets';
 import facade from '../../assets/facade4.png';
-import EraOpener from '../components/EraOpener.astro';
-import Hero from '../components/Hero.astro';
-import Legend from '../components/Legend.astro';
-import MusicEntry from '../components/MusicEntry.astro';
-import MusicPlayer from '../components/MusicPlayer.astro';
-import ScopeSlider from '../components/ScopeSlider.astro';
-import TimelineClosing from '../components/TimelineClosing.astro';
-import TimelineEvent from '../components/TimelineEvent.astro';
+import LegacyLinkForwarder from '../components/LegacyLinkForwarder.astro';
+import ThemeCard from '../components/ThemeCard.astro';
 import Base from '../layouts/Base.astro';
-import { archiveImageMetadata, fullSizeImage } from '../lib/images/archive-images.ts';
-import { musicImageMetadata } from '../lib/images/music-images.ts';
-import { breadcrumbNode, buildingNode, imageNode, websiteNode } from '../lib/seo/jsonld.ts';
+import { breadcrumbNode, buildingNode, websiteNode } from '../lib/seo/jsonld.ts';
 import { loadSiteData } from '../lib/site-data.ts';
-import { SCOPES, scopeCounts } from '../lib/timeline/scope.ts';
+import '../styles/home.css';
 
-const { eras, events, music, site } = loadSiteData();
+// The home page opens with the house's authorship question and leads into the themes and articles
+// (specs/017-homepage-theme-timelines/contracts/pages.md). No timeline, player or image viewer loads here.
+const { events, music, site, themeData } = loadSiteData();
+const { opening, featured, themes, articles } = themeData;
 const siteUrl = Astro.site!;
-const title = 'Dembinszky utca 18. – egy ház története, 1873–1968';
+const title = 'Dembinszky utca 18. – egy erzsébetvárosi bérház története';
 const description =
-  `Egy erzsébetvárosi bérház, lakói és a körülötte változó Budapest 1873-tól 1968-ig: ${events.length} esemény forrásokkal és archív fényképekkel.`;
+  'Ki tervezte a Dembinszky utca 18.-at? Levéltári iratok, lakók, régi hirdetések és fényképek egy erzsébetvárosi bérház múltjából.';
+const { hero } = site;
 
 const facadeImage = await getImage({ src: facade, width: 784, format: 'jpg' });
-const imageNodes = await Promise.all(
-  events
-    .filter((event) => event.image)
-    .map(async (event) => {
-      const full = await fullSizeImage(archiveImageMetadata(event.image!.file));
-      return imageNode(siteUrl, {
-        contentUrl: full.src,
-        caption: event.image!.caption,
-        credit: event.image!.credit,
-        sourceUrl: event.image!.sourceUrl,
-        path: `/#${event.id}`,
-      });
-    }),
-);
-const musicImageNodes = await Promise.all(
-  music
-    .filter((entry) => entry.media)
-    .map(async (entry) => {
-      const media = entry.media!;
-      const full = await fullSizeImage(musicImageMetadata(media.file));
-      return imageNode(siteUrl, {
-        contentUrl: full.src,
-        caption: media.caption || media.alt,
-        credit: media.credit,
-        license: media.licenseUrl ?? media.license,
-        sourceUrl: media.sourceUrl,
-        path: `/#${entry.anchor}`,
-      });
-    }),
-);
 const jsonLd = [
   websiteNode(siteUrl, site),
   breadcrumbNode(siteUrl, [{ name: site.building.name, path: '/' }]),
   buildingNode(siteUrl, site.building, new URL(facadeImage.src, siteUrl).href, events),
-  ...imageNodes,
-  ...musicImageNodes,
 ];
 ---
 
 <Base title={title} description={description} path="/" jsonLd={jsonLd}>
-  <Hero hero={site.hero} />
-  <Legend />
-  <ScopeSlider />
-  {
-    eras.map((era, index) => (
-      <>
-        <EraOpener era={era} total={eras.length} />
-        <section class="container era-events" id={`esemenyek-${era.id}`} aria-labelledby={`esemenyek-cim-${era.id}`}>
-          <p class="kicker">
-            Kronológia ·{' '}
-            {SCOPES.map((scope) => (
-              <span data-scope-count={scope}>{scopeCounts(era.events)[scope]}</span>
-            ))}{' '}
-            esemény
-          </p>
-          <h3 id={`esemenyek-cim-${era.id}`}>{era.eventsHeading}</h3>
-          <ol class:list={['timeline', index === eras.length - 1 && 'timeline--ends']}>
-            {era.items.map((item) =>
-              'kind' in item ? <MusicEntry entry={item} /> : <TimelineEvent event={item} />,
-            )}
-          </ol>
-        </section>
-      </>
-    ))
-  }
-  <TimelineClosing />
-  <MusicPlayer />
-</Base>
+  <LegacyLinkForwarder slot="head" />
+  <section class="home-opening" id="kiemelt" aria-labelledby="kiemelt-cim">
+    <div class="container home-opening__grid">
+      <div class="home-opening__text">
+        <p class="kicker">{hero.eyebrow}</p>
+        <h1 class="home-title">{hero.title} <em>{hero.titleAccent}</em></h1>
+        <p class="kicker home-opening__kicker">{opening.kicker}</p>
+        <h2 class="home-opening__title" id="kiemelt-cim">{opening.title}</h2>
+        <p class="home-opening__teaser" set:html={opening.teaserHtml} />
+        <p class="home-opening__action">
+          <a class="home-button" href={opening.href}>{opening.linkLabel} <span aria-hidden="true">→</span></a>
+        </p>
+        <p class="home-quicklinks">
+          <a href="/idovonal/">Teljes idővonal</a>
+          <span aria-hidden="true">·</span>
+          <a href="#temak">Témák</a>
+          <span aria-hidden="true">·</span>
+          <a href="#irasok">Háttérírások</a>
+        </p>
+      </div>
+      <figure class="home-pair">
+        <div class="home-pair__images">
+          <Picture
+            class="home-pair__facade"
+            src={facade}
+            alt={hero.photo.alt}
+            formats={['avif', 'webp']}
+            fallbackFormat="jpg"
+            widths={[400, 600, 784]}
+            sizes="(min-width: 1060px) 460px, (min-width: 940px) 42vw, 100vw"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+            quality={40}
+          />
+          <Picture
+            class="home-pair__plan"
+            src={opening.figure.image}
+            alt={opening.figure.alt}
+            formats={['avif', 'webp']}
+            fallbackFormat="jpg"
+            widths={[360, 560, 840]}
+            sizes="(min-width: 1060px) 340px, (min-width: 940px) 32vw, 72vw"
+            loading="eager"
+            decoding="async"
+          />
+        </div>
+        <figcaption>
+          <span class="home-pair__caption">
+            {hero.photo.caption}. {hero.photo.credit}
+            {
+              hero.photo.source && (
+                <>
+                  {' · '}
+                  <a href={hero.photo.source.url} rel="noopener noreferrer">{hero.photo.source.label}</a>
+                </>
+              )
+            }
+          </span>
+          <span class="home-pair__caption">
+            {opening.figureCaption}. {opening.figure.credit}
+          </span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
 
-<script>
-  import '../scripts/lightbox.ts';
-  import '../scripts/print-details.ts';
-</script>
+  <section class="container home-section" id="tovabbi-tortenetek" aria-labelledby="tovabbi-tortenetek-cim">
+    <h2 id="tovabbi-tortenetek-cim">Még öt történet a házból</h2>
+    <ol class="home-stories">
+      {
+        featured.map((story) => (
+          <li>
+            <a class="home-story" href={story.href}>
+              <span class="home-story__date">{story.kicker}</span>
+              <span class="home-story__title">{story.title}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="container home-section" id="temak" aria-labelledby="temak-cim">
+    <h2 id="temak-cim">Témák az idővonalból</h2>
+    <ul class="theme-cards">
+      {
+        themes.map((theme) => (
+          <li>
+            <ThemeCard
+              href={theme.href}
+              title={theme.title}
+              teaserHtml={theme.teaserHtml}
+              count={`${theme.count} ${theme.kind === 'music' ? 'dal' : 'esemény'}`}
+            />
+          </li>
+        ))
+      }
+      <li>
+        <ThemeCard
+          class="theme-card--all"
+          href="/idovonal/"
+          title="Teljes idővonal"
+          teaserHtml={`${events.length} esemény és ${music.length} dal a ház, a környék és a világ történetéből.`}
+        />
+      </li>
+    </ul>
+  </section>
+
+  <section class="container home-section" id="irasok" aria-labelledby="irasok-cim">
+    <h2 id="irasok-cim">Háttérírások</h2>
+    <ul class="home-articles">
+      {
+        articles.map((article) => (
+          <li>
+            <a class="home-article" href={article.href}>
+              <span class="home-article__title">{article.title}</span>
+              <span class="home-article__teaser">{article.teaser}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="container home-section home-sources" aria-labelledby="forrasok-cim">
+    <h2 id="forrasok-cim">Források és kapcsolat</h2>
+    <p>
+      Tervrajzokból, címtárakból, újságokból és személyes emlékekből áll össze a ház története. A bejegyzéseknél
+      megmutatjuk, mit igazolnak a források, és hol maradtak nyitott kérdések.
+    </p>
+    <p>Van régi fényképe vagy családi története a házról? <a href="/impresszum/">Írjon nekünk!</a></p>
+  </section>
+</Base>

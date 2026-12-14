@@ -4,6 +4,9 @@
       "staticDistDir": "./dist",
       "url": [
         "http://localhost/",
+        "http://localhost/idovonal/",
+        "http://localhost/idovonal/epites/",
+        "http://localhost/idovonal/zene/",
         "http://localhost/epulet/",
         "http://localhost/epitok/",
         "http://localhost/lakok/",

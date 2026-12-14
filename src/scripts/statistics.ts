@@ -168,7 +168,7 @@ if (notice && measurementId && location.hostname === notice.dataset.siteHost) {
     const reading = statisticsEventFor({
       href: link.href,
       dataset: link.dataset,
-      inMenu: link.closest('#fomenu') !== null,
+      inEraNav: link.closest('.era-nav') !== null,
       inContent: link.closest('main') !== null,
       inMusicPlayer: link.closest('[data-music-player]') !== null,
       eventId: eventIdOf(link.closest<HTMLElement>('[data-event-id], [data-music-id]')),

@@ -1,0 +1,30 @@
+---
+import { globalPage } from '../lib/nav/pages.ts';
+import type { Theme } from '../lib/themes/build.ts';
+
+interface Props {
+  theme: Theme;
+}
+
+// The top of a theme page; the cards' „A téma elejére” links return here.
+const { theme } = Astro.props;
+---
+
+<header class="container theme-header" id="tema-eleje">
+  <p class="kicker">Az idővonal témái</p>
+  <h1>{theme.title}</h1>
+  <p class="theme-header__intro" set:html={theme.introHtml} />
+  <p class="theme-header__related">
+    <span class="theme-header__related-label">
+      {theme.relatedPages.length === 1 ? 'Kapcsolódó írás:' : 'Kapcsolódó írások:'}
+    </span>
+    {
+      theme.relatedPages.map((key, index) => (
+        <>
+          {index > 0 && <span aria-hidden="true"> · </span>}
+          <a href={globalPage(key).href}>{globalPage(key).label}</a>
+        </>
+      ))
+    }
+  </p>
+</header>

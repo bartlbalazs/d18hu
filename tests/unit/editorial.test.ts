@@ -62,7 +62,6 @@ const completeSite = siteEditorialSchema.parse({
     eyebrow: 'e',
     title: 'Dembinszky',
     titleAccent: 'utca 18.',
-    subtitle: 's',
     arcNote: 'a',
     photo: { alt: 'Homlokzat', caption: 'A ház mai homlokzata', credit: 'Fotó: tulajdonos' },
   },

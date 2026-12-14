@@ -36,6 +36,11 @@ const jsonLd = [
   <div class="container page">
     <p class="kicker">Dembinszky utca 18.</p>
     <h1>Impresszum</h1>
+    <p>
+      A Dembinszky utca 18. történetén keresztül szeretnék megmutatni egy darabot Budapest múltjából. Levéltári iratok,
+      korabeli újságok, fényképek és visszaemlékezések segítségével kutatom, kik építették ezt az erzsébetvárosi
+      bérházat, és kik éltek benne az évtizedek során.
+    </p>
     {
       complete ? (
         <dl>
@@ -70,7 +75,7 @@ const jsonLd = [
     {
       complete && (
         <p>
-          Ha hibát talál, vagy emléke, fényképe, dokumentuma van a házról és lakóiról, kérjük, írjon a{' '}
+          Ha hibát talál, vagy emléke, fényképe, dokumentuma van a házról és lakóiról, kérem, írjon a{' '}
           <a href={`mailto:${impresszum.contactEmail}`}>{impresszum.contactEmail}</a> címre.
         </p>
       )
@@ -100,9 +105,9 @@ const jsonLd = [
             <dt>Mit mérünk</dt>
             <dd>
               A megnézett oldalakat, az eszköz típusát, a hozzávetőleges helyet és azt, honnan érkezett. Ezen felül
-              három eseményt: ha megnyit egy forrás hivatkozást, ha kinagyít egy képet, és ha a menüben korszakot
-              választ. A nyitóoldal zenei bejegyzéseinél azt is, ha elindít, megállít vagy bezár egy dalt, a dalhoz
-              ugrik, vagy megnyitja a YouTube-on. IP-címet a Google Analytics nem tárol, hirdetési célra az adatokat
+              három eseményt: ha megnyit egy forrás hivatkozást, ha kinagyít egy képet, és ha a teljes idővonal
+              korszaksávján korszakot választ. A teljes idővonal és a zenei oldal bejegyzéseinél azt is, ha elindít,
+              megállít vagy bezár egy dalt, odaugrik hozzá, vagy megnyitja a YouTube-on. IP-címet a Google Analytics nem tárol, hirdetési célra az adatokat
               nem használjuk.
             </dd>
             <dt>Jogalap</dt>
@@ -129,7 +134,7 @@ const jsonLd = [
     <section aria-labelledby="zenei-felvetelek">
       <h2 id="zenei-felvetelek">Zenei felvételek</h2>
       <p>
-        A nyitóoldal „Mit hallgatott Budapest?” bejegyzéseinél a „Meghallgatom” gomb megnyomása után a felvétel a
+        A teljes idővonal és a zenei oldal dalainál a „Meghallgatom” gomb megnyomása után a felvétel a
         YouTube adatvédelmi módban működő lejátszójából (youtube-nocookie.com) töltődik be. Addig az oldal nem
         kapcsolódik a YouTube-hoz. A lejátszó a YouTube (Google Ireland Ltd.) adatkezelési szabályai szerint működik.
       </p>

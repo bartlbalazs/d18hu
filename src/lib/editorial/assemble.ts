@@ -1,7 +1,7 @@
 import type { ArchiveImage, ArchiveManifest } from '../images/manifest.ts';
 import { renderInlineMarkdown } from '../timeline/inline-html.ts';
 import type { ParsedEvent, ParsedTimeline } from '../timeline/types.ts';
-import type { DocumentHighlight, EventImageEditorial, EventsEditorial } from './schema.ts';
+import type { DocumentHighlight, EventImageEditorial, EventsEditorial, EventThemeSlug } from './schema.ts';
 
 export type TimelineEventImage = ArchiveImage & EventImageEditorial;
 
@@ -11,6 +11,8 @@ export type TimelineEvent = ParsedEvent & {
   image?: TimelineEventImage;
   highlight?: DocumentHighlight;
   sourceCriticismHtml?: string[];
+  /** Empty when the event is on the full timeline only. */
+  themes: EventThemeSlug[];
   variant: 'compact' | 'image' | 'document';
 };
 
@@ -83,6 +85,7 @@ export function assembleEvents(
           throw new SourceCriticismError(event.id, index, (error as Error).message);
         }
       }),
+      themes: entry.themes ?? [],
       variant: highlight ? 'document' : image ? 'image' : 'compact',
     };
   });

@@ -266,19 +266,6 @@ a:hover {
   }
 }
 
-.site-menu__heading {
-  margin: 0 0 0.25rem;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--d18-muted);
-}
-
-.site-nav + .site-menu__heading {
-  margin-top: 1.25rem;
-}
-
 .site-nav {
   margin: 0;
   padding: 0;
@@ -300,31 +287,10 @@ a:hover {
   text-decoration: underline;
 }
 
-/* The era being read on the home page (set by site-menu.ts): a dot, never underlined, so it
-   differs from the current-page mark in more than colour. The dot sits in the gap before the
-   label, so the row doesn't shift while scrolling. */
-.site-nav a {
-  position: relative;
-}
-
-.site-nav a[aria-current='location'] {
+/* Theme pages: Idővonal marks the section the page belongs to. Not underlined, so it differs from the
+   current-page mark in more than colour. */
+.site-nav a.is-parent {
   color: var(--d18-ink);
-  text-decoration: none;
-}
-
-.site-nav a[aria-current='location']::before {
-  content: '';
-  position: absolute;
-  left: -0.75em;
-  top: calc(50% - 0.2em);
-  width: 0.4em;
-  height: 0.4em;
-  border-radius: 50%;
-  background: currentColor;
-}
-
-/* In the panel the list is vertical, so bold text can't shift anything. */
-.site-menu:popover-open a[aria-current='location'] {
   font-weight: 600;
 }
 
@@ -368,25 +334,9 @@ a:hover {
     translate: none;
   }
 
-  .site-menu__heading {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-    border: 0;
-  }
-
   .site-nav {
     display: flex;
     gap: 1.4rem;
-  }
-
-  .site-nav--pages {
-    margin-left: 2rem;
   }
 
   .site-nav a {

@@ -1,7 +1,18 @@
 import { z } from 'astro/zod';
+import { ARTICLE_PAGES } from '../nav/pages.ts';
 import { ERA_IDS } from '../timeline/types.ts';
 
 const httpsUrl = z.string().regex(/^https:\/\/\S+$/, 'must be an https:// URL');
+
+/** The six event selections; an event's `themes` list may only name these. */
+export const EVENT_THEME_SLUGS = ['epites', 'haboru', 'bunugyek', 'sport-tudomany', 'reklamok', 'utca'] as const;
+export type EventThemeSlug = (typeof EVENT_THEME_SLUGS)[number];
+
+/** The seven timeline themes: the event selections and the music page, which songs fill, not tags. */
+export const THEME_SLUGS = [...EVENT_THEME_SLUGS, 'zene'] as const;
+export type ThemeSlug = (typeof THEME_SLUGS)[number];
+
+const distinct = <T>(items: T[]) => new Set(items).size === items.length;
 
 export const eventImageEditorialSchema = z.strictObject({
   alt: z.string().default(''),
@@ -29,6 +40,12 @@ export const eventEditorialSchema = z.strictObject({
   highlight: documentHighlightSchema.optional(),
   /** One paragraph of inline Markdown per item, shown in the card's „Forráskritika és pontosítások” disclosure. */
   sourceCriticism: z.array(z.string().trim().min(1)).min(1).optional(),
+  /** The theme pages this event appears on; left out, it is on the full timeline only. */
+  themes: z
+    .array(z.enum(EVENT_THEME_SLUGS))
+    .min(1)
+    .refine(distinct, 'must not repeat a theme')
+    .optional(),
 });
 
 export const eventsEditorialSchema = z.record(z.string(), eventEditorialSchema);
@@ -113,6 +130,44 @@ export const musicEditorialSchema = z.strictObject({
   }),
 });
 
+const nonEmptyText = z.string().trim().min(1);
+
+/** What a home-page link points at; the build turns it into an address and checks that it exists. */
+const themeTargetSchema = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('article'), page: z.enum(ARTICLE_PAGES), fragment: nonEmptyText }),
+  z.strictObject({ kind: z.literal('event'), id: nonEmptyText, theme: z.enum(EVENT_THEME_SLUGS) }),
+  z.strictObject({ kind: z.literal('song'), anchor: nonEmptyText }),
+]);
+
+/** editorial/themes.yaml (specs/017-homepage-theme-timelines/contracts/themes-data.md). */
+export const themesEditorialSchema = z.strictObject({
+  opening: z.strictObject({
+    kicker: nonEmptyText,
+    title: nonEmptyText,
+    teaser: nonEmptyText,
+    linkLabel: nonEmptyText,
+    /** The id of a figure on the target article, e.g. kep-5a on Épület. */
+    figure: nonEmptyText,
+    figureCaption: nonEmptyText,
+    target: z.strictObject({ kind: z.literal('article'), page: z.enum(ARTICLE_PAGES), fragment: nonEmptyText }),
+  }),
+  featured: z
+    .array(z.strictObject({ kicker: nonEmptyText, title: nonEmptyText, target: themeTargetSchema }))
+    .length(5),
+  themes: z.array(
+    z.strictObject({
+      slug: z.enum(THEME_SLUGS),
+      title: nonEmptyText,
+      shortLabel: nonEmptyText,
+      teaser: nonEmptyText,
+      intro: nonEmptyText,
+      relatedPages: z.array(z.enum(ARTICLE_PAGES)).min(1).max(2).refine(distinct, 'must not repeat a page'),
+      relatedThemes: z.array(z.enum(THEME_SLUGS)).length(2).refine(distinct, 'must not repeat a theme'),
+    }),
+  ),
+  articles: z.array(z.strictObject({ page: z.enum(ARTICLE_PAGES), teaser: nonEmptyText })),
+});
+
 export const siteEditorialSchema = z.strictObject({
   building: z.strictObject({
     name: z.string(),
@@ -129,7 +184,6 @@ export const siteEditorialSchema = z.strictObject({
     eyebrow: z.string(),
     title: z.string(),
     titleAccent: z.string(),
-    subtitle: z.string(),
     arcNote: z.string(),
     photo: z.strictObject({
       alt: z.string().default(''),
@@ -171,3 +225,5 @@ export type EventsEditorial = z.infer<typeof eventsEditorialSchema>;
 export type SiteEditorial = z.infer<typeof siteEditorialSchema>;
 export type MusicEditorialItem = z.infer<typeof musicEditorialItemSchema>;
 export type MusicEditorial = z.infer<typeof musicEditorialSchema>;
+export type ThemesEditorial = z.infer<typeof themesEditorialSchema>;
+export type ThemeTarget = z.infer<typeof themeTargetSchema>;

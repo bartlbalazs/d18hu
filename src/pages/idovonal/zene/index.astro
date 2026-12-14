@@ -1,0 +1,60 @@
+---
+import MusicPlayer from '../../../components/MusicPlayer.astro';
+import ThemeFooter from '../../../components/ThemeFooter.astro';
+import ThemeHeader from '../../../components/ThemeHeader.astro';
+import ThemeSelection from '../../../components/ThemeSelection.astro';
+import TimelineSubnav from '../../../components/TimelineSubnav.astro';
+import Base from '../../../layouts/Base.astro';
+import { fullSizeImage } from '../../../lib/images/archive-images.ts';
+import { musicImageMetadata } from '../../../lib/images/music-images.ts';
+import { breadcrumbNode, imageNode, websiteNode } from '../../../lib/seo/jsonld.ts';
+import { loadSiteData } from '../../../lib/site-data.ts';
+import type { MusicTheme } from '../../../lib/themes/build.ts';
+
+const { site, themeData } = loadSiteData();
+const theme = themeData.themes.find((item): item is MusicTheme => item.kind === 'music')!;
+const siteUrl = Astro.site!;
+const title = `${theme.title} – Dembinszky utca 18.`;
+
+const imageNodes = await Promise.all(
+  theme.items
+    .filter((entry) => entry.media)
+    .map(async (entry) => {
+      const media = entry.media!;
+      const full = await fullSizeImage(musicImageMetadata(media.file));
+      return imageNode(siteUrl, {
+        contentUrl: full.src,
+        caption: media.caption || media.alt,
+        credit: media.credit,
+        license: media.licenseUrl ?? media.license,
+        sourceUrl: media.sourceUrl,
+        path: `${theme.href}#${entry.anchor}`,
+      });
+    }),
+);
+const jsonLd = [
+  websiteNode(siteUrl, site),
+  breadcrumbNode(siteUrl, [
+    { name: site.building.name, path: '/' },
+    { name: 'Teljes idővonal', path: '/idovonal/' },
+    { name: theme.title, path: theme.href },
+  ]),
+  ...imageNodes,
+];
+---
+
+<Base title={title} description={theme.teaserText} path={theme.href} jsonLd={jsonLd}>
+  {/* Swaps the cards' YouTube links for the in-page player before they render (see timeline.css). */}
+  <script is:inline>
+    document.documentElement.dataset.js = '';
+  </script>
+  <ThemeHeader theme={theme} />
+  <TimelineSubnav entries={themeData.subnav} current={theme.slug} />
+  <ThemeSelection theme={theme} />
+  <ThemeFooter theme={theme} themes={themeData.themes} />
+  <MusicPlayer />
+</Base>
+
+<script>
+  import '../../../scripts/print-details.ts';
+</script>

@@ -21,6 +21,7 @@ const tickLabel = (label: string) => label.replace('Magyarország', 'Magyar\u00A
     if (localStorage.getItem(consentKey) === 'granted' && !signal && scopes.indexOf(stored) >= 0) scope = stored;
   } catch (error) {}
   document.documentElement.dataset.scope = scope;
+  document.documentElement.dataset.js = '';
 </script>
 
 <aside class="scope" id="ido-latomezo" popover="auto" aria-labelledby="ido-latomezo-kerdes">

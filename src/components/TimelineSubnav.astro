@@ -1,0 +1,42 @@
+---
+import type { SubnavEntry } from '../lib/themes/build.ts';
+
+interface Props {
+  entries: SubnavEntry[];
+  current: SubnavEntry['key'];
+}
+
+// „Az idővonal témái”: a native disclosure, so it works without JS. From 940px browsers with ::details-content
+// show the list as a wrapping row and hide the summary; older ones keep the disclosure.
+const { entries, current } = Astro.props;
+const currentEntry = entries.find((entry) => entry.key === current)!;
+const fullTimeline = entries[0];
+---
+
+<nav class="container subnav" aria-label="Az idővonal témái">
+  {
+    current !== fullTimeline.key && (
+      <a class="subnav__home" href={fullTimeline.href}>
+        {fullTimeline.label}
+      </a>
+    )
+  }
+  <details class="subnav__switch">
+    <summary class="subnav__summary">
+      <span class="subnav__current">{currentEntry.label}</span>
+      <span aria-hidden="true">·</span>
+      Témaváltás
+    </summary>
+    <ol class="subnav__list">
+      {
+        entries.map((entry) => (
+          <li>
+            <a href={entry.href} aria-current={entry.key === current ? 'page' : undefined}>
+              {entry.label}
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </details>
+</nav>

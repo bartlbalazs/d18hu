@@ -12,9 +12,14 @@ import {
   eventsEditorialSchema,
   musicEditorialSchema,
   siteEditorialSchema,
+  themesEditorialSchema,
   type SiteEditorial,
 } from './editorial/schema.ts';
+import { epuletFigures } from './epulet/figures.ts';
 import { readManifest } from './images/manifest.ts';
+import type { StoryFigure } from './images/story-figures.ts';
+import { lakokFigures } from './lakok/figures.ts';
+import { buildThemes, THEMES_EDITORIAL_PATH, type ThemeData } from './themes/build.ts';
 import { buildMusicEntries, mergeIntoEra, type MusicEntry } from './timeline/music.ts';
 import { parseTimeline } from './timeline/parse.ts';
 import type { ParsedEra } from './timeline/types.ts';
@@ -38,6 +43,8 @@ export type SiteData = {
   events: TimelineEvent[];
   music: MusicEntry[];
   site: SiteEditorial;
+  /** The theme pages, their local menu and the home page's links (editorial/themes.yaml). */
+  themeData: ThemeData<StoryFigure>;
   missingItems: MissingItem[];
   analytics: Analytics;
 };
@@ -57,6 +64,14 @@ export function loadSiteData(): SiteData {
   const site = siteEditorialSchema.parse(readYamlFile(SITE_EDITORIAL_PATH));
   const events = assembleEvents(timeline, eventsEditorial, readManifest());
   const music = buildMusicEntries(musicEditorialSchema.parse(readYamlFile(MUSIC_EDITORIAL_PATH)).music_timeline.items);
+
+  const themeData = buildThemes<StoryFigure>({
+    editorial: themesEditorialSchema.parse(readYamlFile(THEMES_EDITORIAL_PATH)),
+    events,
+    music,
+    figuresByPage: { epulet: Object.values(epuletFigures), lakok: Object.values(lakokFigures) },
+    articleSource: (page) => readFileSync(`src/pages/${page}/index.astro`, 'utf8'),
+  });
 
   const missingItems = auditEditorial(events, site, music);
   if (missingItems.length > 0) {
@@ -81,7 +96,7 @@ export function loadSiteData(): SiteData {
     siteHost: new URL(resolveSiteUrl()).hostname,
   };
 
-  cached = { mode, isDraft: mode === 'draft', eras, events, music, site, missingItems, analytics };
+  cached = { mode, isDraft: mode === 'draft', eras, events, music, site, themeData, missingItems, analytics };
   return cached;
 }
 

@@ -1,0 +1,27 @@
+---
+import type { Theme } from '../lib/themes/build.ts';
+import { FULL_TIMELINE_HREF } from '../lib/themes/build.ts';
+import ThemeCard from './ThemeCard.astro';
+
+interface Props {
+  theme: Theme;
+  themes: Theme[];
+}
+
+const { theme, themes } = Astro.props;
+const related = theme.relatedThemes.map((slug) => themes.find((item) => item.slug === slug)!);
+---
+
+<section class="container theme-footer" aria-labelledby="tovabbi-temak">
+  <h2 id="tovabbi-temak">További témák</h2>
+  <ul class="theme-cards">
+    {
+      related.map((item) => (
+        <li>
+          <ThemeCard href={item.href} title={item.title} teaserHtml={item.teaserHtml} />
+        </li>
+      ))
+    }
+  </ul>
+  <p class="theme-footer__all"><a href={FULL_TIMELINE_HREF}>Teljes idővonal</a></p>
+</section>

@@ -1,0 +1,41 @@
+---
+import type { Theme } from '../lib/themes/build.ts';
+import { FULL_TIMELINE_HREF } from '../lib/themes/build.ts';
+import MusicEntry from './MusicEntry.astro';
+import TimelineEvent from './TimelineEvent.astro';
+
+interface Props {
+  theme: Theme;
+}
+
+// A theme's cards in full-timeline order, one list per era. Era labels show only when the selection spans
+// two or more eras; otherwise a hidden heading keeps the outline (h1 theme, h2 era, h3 card).
+const { theme } = Astro.props;
+const labelled = theme.eras.length >= 2;
+const groups = theme.eras.map((era) => ({
+  era,
+  items: (theme.items as (typeof theme.items)[number][]).filter((item) => item.era === era),
+}));
+const fullTimelineHref = (id: string) => `${FULL_TIMELINE_HREF}#${id}`;
+---
+
+<section class="container theme-selection" aria-label="A válogatás eseményei">
+  {
+    groups.map(({ era, items }, index) => (
+      <>
+        <h2 class:list={['theme-selection__era', { 'visually-hidden': !labelled }]}>
+          {labelled ? era.replace('-', '–') : 'A válogatás eseményei'}
+        </h2>
+        <ol class:list={['timeline', index === groups.length - 1 && 'timeline--ends']}>
+          {items.map((item) =>
+            'kind' in item ? (
+              <MusicEntry entry={item} headingLevel={3} fullTimelineHref={fullTimelineHref(item.anchor)} />
+            ) : (
+              <TimelineEvent event={item} headingLevel={3} fullTimelineHref={fullTimelineHref(item.id)} />
+            ),
+          )}
+        </ol>
+      </>
+    ))
+  }
+</section>

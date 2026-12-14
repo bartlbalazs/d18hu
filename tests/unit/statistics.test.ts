@@ -33,7 +33,7 @@ describe('resolveConsent', () => {
 describe('statisticsEventFor', () => {
   const base = {
     dataset: {},
-    inMenu: false,
+    inEraNav: false,
     inContent: false,
     inMusicPlayer: false,
     pagePath: '/',
@@ -63,14 +63,14 @@ describe('statisticsEventFor', () => {
     expect(statisticsEventFor(link)).toEqual({ name: 'image_zoom', params: { image_name: 'fortepan-1' } });
   });
 
-  it('reports an era chosen in the menu', () => {
-    const link = { ...base, href: 'https://www.dembinszky18.hu/#korszak-1914-1938', inMenu: true };
+  it('reports an era chosen in the era bar', () => {
+    const link = { ...base, href: 'https://www.dembinszky18.hu/idovonal/#korszak-1914-1938', inEraNav: true };
     expect(statisticsEventFor(link)).toEqual({ name: 'era_select', params: { era: '1914-1938' } });
   });
 
-  it('ignores page links in the menu, internal and mail links, and links outside the content', () => {
-    expect(statisticsEventFor({ ...base, href: 'https://www.dembinszky18.hu/nevado/', inMenu: true })).toBeNull();
-    expect(statisticsEventFor({ ...base, href: 'https://www.dembinszky18.hu/#korszak-1914-1938' })).toBeNull();
+  it('ignores other links in the era bar, internal and mail links, and links outside the content', () => {
+    expect(statisticsEventFor({ ...base, href: 'https://www.dembinszky18.hu/nevado/', inEraNav: true })).toBeNull();
+    expect(statisticsEventFor({ ...base, href: 'https://www.dembinszky18.hu/idovonal/#korszak-1914-1938' })).toBeNull();
     expect(statisticsEventFor({ ...base, href: 'https://example.org/' })).toBeNull();
     expect(statisticsEventFor({ ...base, href: 'https://www.dembinszky18.hu/nevado/', inContent: true })).toBeNull();
     expect(statisticsEventFor({ ...base, href: 'mailto:someone@example.org', inContent: true })).toBeNull();
@@ -84,7 +84,7 @@ describe('music statistics', () => {
     const link = {
       href: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
       dataset: {},
-      inMenu: false,
+      inEraNav: false,
       inContent: true,
       inMusicPlayer: true,
       pagePath: '/',

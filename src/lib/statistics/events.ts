@@ -4,8 +4,8 @@ export type ClickedLink = {
   /** The resolved (absolute) href. */
   href: string;
   dataset: Record<string, string | undefined>;
-  /** Whether the link is in the main menu (#fomenu). */
-  inMenu: boolean;
+  /** Whether the link is in the full timeline's era bar (.era-nav). */
+  inEraNav: boolean;
   /** Whether the link is inside <main>, where every external link is an archive source. */
   inContent: boolean;
   /** Whether the link is the music player's YouTube link, reported as music_open_youtube instead. */
@@ -31,7 +31,7 @@ export function statisticsEventFor(link: ClickedLink): StatisticsEvent | null {
   if (link.dataset.statImage) {
     return { name: 'image_zoom', params: { image_name: link.dataset.statImage } };
   }
-  if (link.inMenu) {
+  if (link.inEraNav) {
     const era = ERA_FRAGMENT.exec(url.hash)?.[1];
     if (era) return { name: 'era_select', params: { era } };
   }

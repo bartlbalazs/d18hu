@@ -19,7 +19,7 @@ interface Props {
 }
 
 const { title, description, path, jsonLd, ogType, noindex } = Astro.props;
-const { isDraft, missingItems, eras, analytics } = loadSiteData();
+const { isDraft, missingItems, analytics } = loadSiteData();
 ---
 
 <!doctype html>
@@ -30,6 +30,7 @@ const { isDraft, missingItems, eras, analytics } = loadSiteData();
     <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin />
     <SeoHead title={title} description={description} path={path} isDraft={isDraft} jsonLd={jsonLd} ogType={ogType} noindex={noindex} />
+    <slot name="head" />
   </head>
   <body>
     <a class="skip-link" href="#tartalom">Ugrás a tartalomra</a>
@@ -41,7 +42,7 @@ const { isDraft, missingItems, eras, analytics } = loadSiteData();
         </p>
       )
     }
-    <SiteHeader eras={eras} currentPath={path} />
+    <SiteHeader currentPath={path} />
     <main id="tartalom">
       <slot />
     </main>

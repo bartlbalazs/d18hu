@@ -1,18 +1,24 @@
 # D18 — Dembinszky utca 18. history timeline
 
 A static, Hungarian-language website telling the history of the condominium building at
-Dembinszky utca 18., Budapest, from 1873 to 1968. It is one long narrative timeline: an opening
-section, a legend, four full-height era openers and every event from the research file, plus
-four story pages, `/epulet/` (the building), `/epitok/` (the builders), `/lakok/` (the
-residents) and `/nevado/` (the street's namesake), and `/impresszum/` (legal notice).
+Dembinszky utca 18., Budapest, from 1873 to 1968. It has 14 pages:
+
+- `/`, the home page: the authorship question with the façade and the plan detail, five short
+  stories, the seven themes and the four articles;
+- `/idovonal/`, the full timeline: a legend, four full-height era openers and every event from
+  the research file, with the songs among them;
+- seven theme pages, `/idovonal/<theme>/`: six event selections and the songs
+  (`/idovonal/zene/`), each in full-timeline order;
+- four story pages, `/epulet/` (the building), `/epitok/` (the builders), `/lakok/` (the
+  residents) and `/nevado/` (the street's namesake), and `/impresszum/` (legal notice).
 
 **Live site: <https://www.dembinszky18.hu/>**, deployed on
 [Firebase Hosting](https://firebase.google.com/docs/hosting) (see [Publishing](#publishing)).
 
 The site is plain HTML generated at build time with [Astro](https://astro.build/). It works
 without JavaScript. Optional scripts add a zoomable image viewer
-([PhotoSwipe](https://photoswipe.com/)), a small menu script that closes the Menü panel and
-marks the era being read, a timeline scope slider, an in-page music player for the
+([PhotoSwipe](https://photoswipe.com/)), a small menu script that closes the Menü panel, an
+era bar that marks the era being read, a timeline scope slider, an in-page music player for the
 „Mit hallgatott Budapest?” songs, and consent-gated visitor statistics (see
 [Statistics](#statistics-google-analytics)). It was specified and built with
 [GitHub Spec Kit](https://github.com/github/spec-kit): see `specs/001-d18-history-timeline/`,
@@ -20,7 +26,8 @@ marks the era being read, a timeline scope slider, an in-page music player for t
 `specs/005-google-analytics/`, `specs/006-timeline-closing/`, `specs/007-lakok-page/`,
 `specs/009-lakok-source-images/`, `specs/010-timeline-scope-slider/`,
 `specs/011-timeline-music-layer/`, `specs/013-epulet-page/`,
-`specs/014-timeline-research-update/` and `specs/015-source-criticism-disclosure/`.
+`specs/014-timeline-research-update/`, `specs/015-source-criticism-disclosure/` and
+`specs/017-homepage-theme-timelines/`.
 
 ## Requirements
 
@@ -74,16 +81,17 @@ Regular builds never touch the network: archive images and fonts are committed.
 
 ## Editing the content
 
-The timeline content lives in four places, and you never need to touch the code to change it.
+The timeline content lives in these files, and you never need to touch the code to change it.
 The four story pages are the exception (see [Story pages](#story-pages)).
 
 | File | What it holds |
 |---|---|
 | `input/timeline.md` | The research timeline: four era tables, one row per event. Dates and descriptions are published word for word. |
-| `editorial/events.yaml` | Per-event extras, keyed by event id: title, image caption/alt/credit/licence, document highlight |
+| `editorial/events.yaml` | Per-event extras, keyed by event id: title, image caption/alt/credit/licence, document highlight, themes |
+| `editorial/themes.yaml` | The home page's opening and five stories, the seven themes and the four article teasers |
 | `editorial/site.yaml` | Opening texts, era intros and headings, building address, Impresszum, Google Analytics measurement ID |
 | `editorial/music.yaml` | The „Mit hallgatott Budapest?” songs shown among the events: year, title, credit, note, recording |
-| `assets/facade4.png` | Present-day facade photo at the top of the page |
+| `assets/facade4.png` | Present-day facade photo on the home page |
 
 Workflow: run `scripts/start-local.sh`, edit a file, reload the browser (restart the script if a
 change does not show up). To rebuild the static site in `dist/`, run `pnpm build:draft`, then
@@ -172,6 +180,47 @@ section above the source links:
 - Don't move story content or source links into the notes. Leave short, clear cards without notes.
 - Rules and examples: `specs/015-source-criticism-disclosure/contracts/source-criticism-field.md`.
 
+### Tag an event with a theme
+
+Each event theme page lists the events tagged with it, in full-timeline order. Add the theme's
+slug to the event in `editorial/events.yaml`:
+
+```yaml
+1904-jul-1-jul-10-nyoma-vesz-budapesten-tarcsai:
+  title: Eltűnik egy repülőgép-tervező
+  themes: [bunugyek, sport-tudomany]
+```
+
+- The six event themes are `epites`, `haboru`, `bunugyek`, `sport-tudomany`, `reklamok` and
+  `utca`. Songs are not tagged: `/idovonal/zene/` shows every song in `editorial/music.yaml`.
+- An event can have several themes, or none: then it shows only on the full timeline.
+- The counts on the home page and the era labels on a theme page follow from the tags.
+
+### Edit the home page and the themes
+
+`editorial/themes.yaml` holds:
+
+- `opening`: the authorship question at the top of `/` (kicker, title, teaser, button label, the
+  plan image by its Épület figure id and its caption) and the article section it links to;
+- `featured`: the five stories under it, each a date (`kicker`), a title and a `target`;
+- `themes`: for each of the seven themes its `slug`, `title`, `shortLabel` (the local menu),
+  `teaser` (the home page), `intro` (the theme page), `relatedPages` (1–2 of `epulet`, `epitok`,
+  `lakok`, `nevado`) and `relatedThemes` (exactly 2 other themes), in menu order;
+- `articles`: the teaser line of each of the four articles on the home page.
+
+A `target` is one of:
+
+```yaml
+target: { kind: article, page: lakok, fragment: petrovits-robert }   # an id in src/pages/lakok/index.astro
+target: { kind: event, id: 1947-jun-30-a-moszkvai-radio-hadifogoly, theme: haboru }
+target: { kind: song, anchor: zene-1968-amikor-en-meg-kissrac-voltam }
+```
+
+The build stops and lists every problem when a slug is missing or repeated, a theme names itself
+as related or has no events, an article fragment or event id does not exist, an event is not
+tagged with the theme its target names, two featured links lead to the same place, or a text is
+more than one paragraph. Field rules: `specs/017-homepage-theme-timelines/contracts/themes-data.md`.
+
 ### Add or change a song
 
 The timeline's music layer, „Mit hallgatott Budapest?”, lists songs that Budapest could hear at
@@ -247,7 +296,8 @@ list of `items`:
 
 ### Site texts
 
-`editorial/site.yaml` holds the opening section (`hero`), the text on each era opener (`eras`:
+`editorial/site.yaml` holds the home page kicker and façade photo and the full timeline's lead
+(`hero`), the text on each era opener (`eras`:
 `intro`, `eventsHeading`, and `backgroundYear`, the large number in the background), the address
 used for search engines (`building`) and the Impresszum, including the hosting provider
 (`hostingProvider`, `hostingAddress`, `hostingContactUrl`), which Hungarian law requires there. Empty strings count as missing; never
@@ -285,22 +335,31 @@ offering correction or removal, linked to the impresszum contact address.
 The look is code, not content: components in `src/components/`, styles in `src/styles/`
 (colours and fonts in `tokens.css`).
 
-The top menu (`src/components/SiteHeader.astro`) is one row from 940 px wide. On narrower
-screens the header shows a **Menü** button that opens the same links as a panel, grouped as
-"Korszakok" and "Oldalak". It is a native HTML popover, so it works without JavaScript.
-`src/scripts/site-menu.ts` closes the panel after a link is chosen and, on the home page,
-marks the era being read with a dot. The era is picked by `src/lib/nav/current-era.ts`.
+The top menu (`src/components/SiteHeader.astro`) has six links, read with the footer's from
+`src/lib/nav/pages.ts`: Idővonal, Épület, Építők, Lakók, Névadó and Impresszum. It is one row
+from 940 px wide. On narrower screens the header shows a **Menü** button that opens the same
+links as a panel. It is a native HTML popover, so it works without JavaScript.
+`src/scripts/site-menu.ts` closes the panel after a link is chosen. On theme pages Idővonal is
+marked as the parent section.
 
-The home page timeline has a slider, „Milyen messzire nézzünk a háztól?”, with four cumulative
+The full timeline and the theme pages share a local menu, „Az idővonal témái”
+(`src/components/TimelineSubnav.astro`): a native disclosure on phones, a wrapping row from
+940 px. `/idovonal/` also has an era bar (`src/components/TimelineEraNav.astro`), sticky from
+940 px, which marks the era being read (`src/scripts/era-nav.ts`, era picked by
+`src/lib/nav/current-era.ts`). Theme pages reuse the event and music cards with two extra links,
+„A teljes idővonalon” and „A téma elejére”, and have no slider.
+
+The full timeline has a slider, „Milyen messzire nézzünk a háztól?”, with four cumulative
 steps: Ház, Környék, Magyarország and Világ. Each step also shows the narrower ones, and the page
 opens at Környék. From 1100 px wide it is a panel beside a narrower timeline, hidden over the
 chapter openers. Below 1100 px it opens from a round button in the lower right corner. A link to
-a hidden event widens the view to show it. Without JavaScript every event shows and there is no
+a hidden event widens the view to show it, without changing the saved setting. Without JavaScript every event shows and there is no
 slider. The setting is remembered (`localStorage` key `d18-idovonal`) only after the visitor
 accepts the statistics notice, and it is deleted when they withdraw. The logic is in
 `src/lib/timeline/scope.ts`, the markup and the no-flash inline script in
 `src/components/ScopeSlider.astro`, and the behaviour in `src/scripts/timeline-scope.ts`. The
-Jelmagyarázat ends with a description of it, edited in `src/components/Legend.astro`.
+Jelmagyarázat, closed under a one-line summary and opened by a `#jelmagyarazat` link, ends with
+a description of it, edited in `src/components/Legend.astro`.
 
 Music cards (`src/components/MusicEntry.astro`) are timeline rows but not events: they have no
 `data-event-id`, don't count in the era totals or the structured data, and show from the Környék
@@ -319,6 +378,15 @@ the page's bottom space through `--consent-notice-height` and `--music-player-pa
 After the last event, the timeline's axis stops and a short centred line and „A történet
 folytatódik” close the page, inviting residents to write. Its text is edited in
 `src/components/TimelineClosing.astro`.
+
+### Old links
+
+The full timeline lived on `/` until December 2026, so shared links such as
+`/#1903-dec-17-a-wright-testverek-vegrehajtjak` still point there. A small inline script on `/`
+only (`src/components/LegacyLinkForwarder.astro`) sends a known old target to the same place on
+`/idovonal/`, keeping any query string. The list of moved ids, `src/lib/legacy/moved-anchors.json`,
+is frozen: new events and songs live only on `/idovonal/` and never need adding. The `-cim` title
+anchor of a listed card is forwarded too. Without JavaScript the old link opens the home page.
 
 ### Publishing
 
@@ -400,13 +468,14 @@ previews.
 input/timeline.md        research source (read-only for the build)
 input/epulet.md, epitok.md, lakok.md, nevado.md  drafts the story pages were transcribed from (not read by the build)
 editorial/               owner-maintained YAML (titles, captions, credits, site texts, songs)
-assets/facade4.png       hero photo
+assets/facade4.png       home page façade photo
 scripts/                 image download/check, font subsetting, timeline snapshot, local start, publishing
-src/lib/                 pure logic: parser, ids, dates, timeline scope, music entries, editorial checks, SEO helpers, statistics
+src/lib/                 pure logic: parser, ids, dates, timeline scope, music entries, editorial checks, themes, page list, SEO helpers, statistics
+src/lib/legacy/moved-anchors.json  frozen list of ids that moved from / to /idovonal/
 src/lib/lakok/figures.ts, src/lib/epulet/figures.ts  captions, credits and sizes of the story page images
-src/scripts/             browser scripts: image viewer, menu, timeline scope slider, music player, consent and statistics, print helper
-src/components/          Astro components (header, hero, legend, scope slider, era opener, event, music card and player, figure)
-src/pages/               /, /epulet/, /epitok/, /lakok/, /nevado/, /impresszum/, 404, sitemap, robots, manifest, icons
+src/scripts/             browser scripts: image viewer, menu, era bar, timeline scope slider, music player, consent and statistics, print helper
+src/components/          Astro components (header, footer, legend, scope slider, era bar, theme menu, theme header and footer, era opener, event, music card and player, figure, old-link forwarder)
+src/pages/               /, /idovonal/ (with [theme].astro and zene/), /epulet/, /epitok/, /lakok/, /nevado/, /impresszum/, 404, sitemap, robots, manifest, icons
 src/assets/archive/      downloaded archive images + manifest.json (committed)
 src/assets/music/        archive images for the music cards, added by hand, with sources.yaml provenance (committed)
 src/assets/pages/        story page images (committed); lakok/ and epulet/ hold the page's source images

@@ -1,0 +1,124 @@
+---
+import { getImage } from 'astro:assets';
+import facade from '../../../assets/facade4.png';
+import EraOpener from '../../components/EraOpener.astro';
+import Legend from '../../components/Legend.astro';
+import MusicEntry from '../../components/MusicEntry.astro';
+import MusicPlayer from '../../components/MusicPlayer.astro';
+import ScopeSlider from '../../components/ScopeSlider.astro';
+import TimelineClosing from '../../components/TimelineClosing.astro';
+import TimelineEraNav from '../../components/TimelineEraNav.astro';
+import TimelineEvent from '../../components/TimelineEvent.astro';
+import TimelineSubnav from '../../components/TimelineSubnav.astro';
+import Base from '../../layouts/Base.astro';
+import { archiveImageMetadata, fullSizeImage } from '../../lib/images/archive-images.ts';
+import { musicImageMetadata } from '../../lib/images/music-images.ts';
+import { breadcrumbNode, buildingNode, imageNode, websiteNode } from '../../lib/seo/jsonld.ts';
+import { loadSiteData } from '../../lib/site-data.ts';
+import { SCOPES, scopeCounts } from '../../lib/timeline/scope.ts';
+
+const { eras, events, music, site, themeData } = loadSiteData();
+const siteUrl = Astro.site!;
+const path = '/idovonal/';
+const title = 'Teljes idővonal, 1873–1968 – Dembinszky utca 18.';
+const description =
+  `Egy erzsébetvárosi bérház, lakói és a körülötte változó Budapest 1873-tól 1968-ig: ${events.length} esemény forrásokkal és archív fényképekkel.`;
+// What the current scope shows; songs join the timeline from the Környék step.
+const viewCounts = scopeCounts(events);
+const songsShown = (scope: (typeof SCOPES)[number]) => (scope === 'house' ? 0 : music.length);
+
+const facadeImage = await getImage({ src: facade, width: 784, format: 'jpg' });
+const imageNodes = await Promise.all(
+  events
+    .filter((event) => event.image)
+    .map(async (event) => {
+      const full = await fullSizeImage(archiveImageMetadata(event.image!.file));
+      return imageNode(siteUrl, {
+        contentUrl: full.src,
+        caption: event.image!.caption,
+        credit: event.image!.credit,
+        sourceUrl: event.image!.sourceUrl,
+        path: `${path}#${event.id}`,
+      });
+    }),
+);
+const musicImageNodes = await Promise.all(
+  music
+    .filter((entry) => entry.media)
+    .map(async (entry) => {
+      const media = entry.media!;
+      const full = await fullSizeImage(musicImageMetadata(media.file));
+      return imageNode(siteUrl, {
+        contentUrl: full.src,
+        caption: media.caption || media.alt,
+        credit: media.credit,
+        license: media.licenseUrl ?? media.license,
+        sourceUrl: media.sourceUrl,
+        path: `${path}#${entry.anchor}`,
+      });
+    }),
+);
+const jsonLd = [
+  websiteNode(siteUrl, site),
+  breadcrumbNode(siteUrl, [
+    { name: site.building.name, path: '/' },
+    { name: 'Teljes idővonal', path },
+  ]),
+  buildingNode(siteUrl, site.building, new URL(facadeImage.src, siteUrl).href, events),
+  ...imageNodes,
+  ...musicImageNodes,
+];
+---
+
+<Base title={title} description={description} path={path} jsonLd={jsonLd}>
+  <header class="container timeline-intro">
+    <p class="kicker">{site.building.name}</p>
+    <h1>Teljes idővonal</h1>
+    <p class="timeline-intro__lead">{site.hero.arcNote}</p>
+    <p class="timeline-intro__count">{events.length} esemény és {music.length} dal</p>
+  </header>
+  <TimelineSubnav entries={themeData.subnav} current="idovonal" />
+  <TimelineEraNav eras={eras} />
+  <Legend />
+  <p class="container timeline-view">
+    Most látható:{' '}
+    {
+      SCOPES.map((scope) => (
+        <span data-scope-count={scope}>
+          {viewCounts[scope]} esemény{songsShown(scope) > 0 && ` és ${songsShown(scope)} dal`}
+        </span>
+      ))
+    }
+  </p>
+  <ScopeSlider />
+  {
+    eras.map((era, index) => (
+      <>
+        <EraOpener era={era} total={eras.length} />
+        <section class="container era-events" id={`esemenyek-${era.id}`} aria-labelledby={`esemenyek-cim-${era.id}`}>
+          <p class="kicker">
+            Kronológia ·{' '}
+            {SCOPES.map((scope) => (
+              <span data-scope-count={scope}>{scopeCounts(era.events)[scope]}</span>
+            ))}{' '}
+            esemény
+          </p>
+          <h3 id={`esemenyek-cim-${era.id}`}>{era.eventsHeading}</h3>
+          <ol class:list={['timeline', index === eras.length - 1 && 'timeline--ends']}>
+            {era.items.map((item) =>
+              'kind' in item ? <MusicEntry entry={item} /> : <TimelineEvent event={item} />,
+            )}
+          </ol>
+        </section>
+      </>
+    ))
+  }
+  <TimelineClosing />
+  <MusicPlayer />
+</Base>
+
+<script>
+  import '../../scripts/era-nav.ts';
+  import '../../scripts/lightbox.ts';
+  import '../../scripts/print-details.ts';
+</script>
