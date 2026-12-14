@@ -464,7 +464,7 @@ describe('one authorship story', () => {
     for (const id of [
       '1899-maj-18-jovahagyjak-markus-geza-epitkezesenek',
       '1901-apr-20-a-vii-keruleti-eloljarosag',
-      '1901-korul-a-megvalosult-haz-tervlapja',
+      '1901-korul-a-megvalosult-haz-modositott',
       '1960-jan-25-ezen-a-napon-hal',
     ]) {
       expect(html, id).toContain(`id="${id}"`);
@@ -477,13 +477,13 @@ describe('building milestones on the timeline', () => {
   const html = read('index.html');
   const LAND_REGISTER = 'https://archives.hungaricana.hu/hu/lear/Telekkonyv/31064/view/?image=0&amp;pg=0';
   const milestones = [
-    { id: '1899-apr-15-markus-geza-epitesz-megveszi', landRegister: true },
+    { id: '1899-apr-15-markus-geza-epitesz-megvasarolja', landRegister: true },
     { id: '1899-jul-a-pesti-magyar-kereskedelmi', landRegister: true },
     { id: '1900-szept-29-az-arveresen-spitz-janos', landRegister: true },
-    { id: '1901-jul-2-terv-keszul-spitz-janos', landRegister: false },
-    { id: '1942-az-ingatlancimtar-ozv-spitz', landRegister: false },
+    { id: '1901-jul-2-uj-terv-keszul-spitz', landRegister: false },
+    { id: '1942-ozv-spitz-janos-ferencne', landRegister: false },
     { id: '1948-helyreallitasi-terv-keszul-az', landRegister: false },
-    { id: '1956-aug-22-jovahagyjak-a-haz-lakasmegosztasi', landRegister: false },
+    { id: '1956-aug-22-nehany-hettel-a-forradalom', landRegister: false },
   ];
 
   for (const { id, landRegister } of milestones) {
