@@ -385,7 +385,7 @@ describe('full timeline page', () => {
   const htmlFiles = readdirSync('dist', { recursive: true, encoding: 'utf8' }).filter((file) => file.endsWith('.html'));
 
   it('has an era bar with the four eras, and no page links an era of the home page', () => {
-    const bar = /<nav class="era-nav" aria-label="Korszakok">([\s\S]*?)<\/nav>/.exec(html)?.[1] ?? '';
+    const bar = /<nav class="era-nav" id="korszakok" tabindex="-1" aria-label="Korszakok">([\s\S]*?)<\/nav>/.exec(html)?.[1] ?? '';
     expect([...bar.matchAll(/href="([^"]+)"/g)].map((match) => match[1])).toEqual([
       '#korszak-1873-1913',
       '#korszak-1914-1938',
@@ -393,6 +393,27 @@ describe('full timeline page', () => {
       '#korszak-1946-1968',
     ]);
     for (const file of htmlFiles) expect(read(file), file).not.toContain('href="/#korszak-');
+  });
+
+  it('gives every era opener a link back to the era band', () => {
+    expect(count(html, /id="korszakok"/g)).toBe(1);
+    const openers = [...html.matchAll(/<section class="era-opener [\s\S]*?<\/section>/g)].map((match) => match[0]);
+    expect(openers).toHaveLength(4);
+    for (const opener of openers) {
+      const links = [...opener.matchAll(/<a class="era-opener__back" href="#korszakok">([\s\S]*?)<\/a>/g)].map((match) => match[1]);
+      expect(links).toHaveLength(1);
+      expect(links[0]).toMatch(/^Korszakok\s*<svg/);
+      expect(links[0]).toContain('data-icon="arrow-up"');
+      expect(opener).not.toContain('<span aria-hidden="true">Dembinszky utca 18.</span>');
+    }
+  });
+
+  it('keeps the era band in the page flow, where only the site header stays on screen', () => {
+    const css = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((match) => match[1]).join('');
+    const eraNavRules = [...css.matchAll(/(?:^|[{}\s,])\.era-nav\s*\{([^}]*)\}/g)].map((match) => match[1]);
+    expect(eraNavRules.length).toBeGreaterThan(0);
+    for (const rule of eraNavRules) expect(rule).not.toMatch(/position:\s*(sticky|fixed)/);
+    expect(css).not.toContain('--era-nav-height');
   });
 
   it('opens with the subnav, the kicker, the title and the total in one header (guide 4A)', () => {

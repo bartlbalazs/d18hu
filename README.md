@@ -359,15 +359,16 @@ marked as the parent section.
 
 The full timeline and the theme pages share a local menu, „Az idővonal témái”
 (`src/components/TimelineSubnav.astro`): a native disclosure on phones, a wrapping row from
-940 px. `/idovonal/` also has an era bar (`src/components/TimelineEraNav.astro`), sticky from
-940 px, which marks the era being read (`src/scripts/era-nav.ts`, era picked by
-`src/lib/nav/current-era.ts`). Theme pages reuse the event and music cards with two extra links,
+940 px. `/idovonal/` also has an era bar (`src/components/TimelineEraNav.astro`), which stays in
+its place under the page header and marks the era being read (`src/scripts/era-nav.ts`, era picked by
+`src/lib/nav/current-era.ts`). Each era opener has a „Korszakok ↑” link back to it. Theme pages reuse the event and music cards with two extra links,
 „A teljes idővonalon” and „A téma elejére”, and have no slider.
 
 The full timeline has a slider, „Milyen messzire nézzünk a háztól?”, with four cumulative
 steps: Ház, Környék, Magyarország and Világ. Each step also shows the narrower ones, and the page
 opens at Környék. The page header repeats it as the „Lépték” scale (`src/components/ScopeInline.astro`),
-and the two move together. From 1100 px wide the slider is a panel beside a narrower timeline, hidden over the
+and the two move together. Moving the header scale leaves the page where it is; moving the floating
+one keeps the event being read in view. From 1100 px wide the slider is a panel beside a narrower timeline, hidden over the
 chapter openers. Below 1100 px it opens from a round button in the lower right corner. A link to
 a hidden event widens the view to show it, without changing the saved setting. Without JavaScript every event shows and there is no
 slider. The setting is remembered (`localStorage` key `d18-idovonal`) only after the visitor

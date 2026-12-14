@@ -1,6 +1,7 @@
 // Progressive enhancement only: the inline script in ScopeSlider.astro has already set the starting scope,
-// and CSS does the hiding. This script moves the slider, keeps the reader's place, widens for links and,
-// with statistics consent, remembers the setting the reader chose.
+// and CSS does the hiding. This script moves the sliders and keeps the page still: the header slider stays
+// where it is, the floating panel keeps the event being read in view. It also widens for links and, with
+// statistics consent, remembers the setting the reader chose.
 import { CONSENT_STORAGE_KEY, resolveConsent, type ConsentState } from '../lib/statistics/consent.ts';
 import {
   DEFAULT_SCOPE,
@@ -56,8 +57,12 @@ if (panel && ranges.length > 0) {
     }
   };
 
-  // The first event still below the sticky header is what the reader is looking at.
-  const readingAnchor = () => {
+  // What must not move. A change from the header slider keeps that slider's block still: the events below it
+  // can't serve, they sit a whole era opener lower. Otherwise the first event still below the sticky header
+  // is what the reader is looking at.
+  const readingAnchor = (origin?: Element) => {
+    const headerScale = origin?.closest<HTMLElement>('.timeline-intro__scope');
+    if (headerScale) return { anchor: headerScale, top: headerScale.getBoundingClientRect().top };
     const line = headerLine();
     const anchor = events.find((event) => isRendered(event) && event.getBoundingClientRect().bottom > line);
     return anchor ? { anchor, top: anchor.getBoundingClientRect().top } : undefined;
@@ -75,9 +80,9 @@ if (panel && ranges.length > 0) {
     if (nearest) window.scrollBy({ top: nearest.getBoundingClientRect().top - headerLine(), behavior: 'instant' });
   };
 
-  const apply = (scope: Scope, { announce = false } = {}) => {
+  const apply = (scope: Scope, { announce = false, origin }: { announce?: boolean; origin?: Element } = {}) => {
     if (scope === current) return;
-    const reading = readingAnchor();
+    const reading = readingAnchor(origin);
     current = scope;
     root.dataset.scope = scope;
     restore(reading);
@@ -91,13 +96,13 @@ if (panel && ranges.length > 0) {
   };
 
   for (const range of ranges) {
-    range.addEventListener('input', () => apply(SCOPES[Number(range.value)], { announce: true }));
+    range.addEventListener('input', () => apply(SCOPES[Number(range.value)], { announce: true, origin: range }));
   }
 
   for (const ticks of document.querySelectorAll('.scope__ticks')) {
     ticks.addEventListener('click', (event) => {
       const tick = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-scope-step]') : null;
-      if (tick) apply(SCOPES[Number(tick.dataset.scopeStep)], { announce: true });
+      if (tick) apply(SCOPES[Number(tick.dataset.scopeStep)], { announce: true, origin: tick });
     });
   }
 

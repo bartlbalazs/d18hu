@@ -128,12 +128,7 @@ html:not([data-scope]) .timeline-intro__scope {
 }
 
 /* The era band: four equal cells on a tinted surface, the era being read underlined in the accent colour.
-   From 940px it stays under the header while reading. */
-/* On :root, because anchors anywhere on the page use it for their scroll margin. */
-:root {
-  --era-nav-height: 3.5rem;
-}
-
+   It stays in its place under the timeline header and scrolls away with the page (guide 4B). */
 .era-nav {
   background: var(--d18-paper);
 }
@@ -183,16 +178,10 @@ html:not([data-scope]) .timeline-intro__scope {
 }
 
 @media (min-width: 940px) {
-  .era-nav {
-    position: sticky;
-    top: var(--header-height);
-    z-index: 9;
-  }
-
   .era-nav__list {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     align-items: center;
-    min-height: var(--era-nav-height);
+    min-height: 3.5rem;
   }
 
   .era-nav li:nth-child(n) {
@@ -206,11 +195,6 @@ html:not([data-scope]) .timeline-intro__scope {
   .era-nav a {
     min-height: 2.75rem;
     font-size: 1.125rem;
-  }
-
-  /* Anchors on the full timeline also clear the sticky era bar. */
-  html:has(.era-nav) [id] {
-    scroll-margin-top: calc(var(--header-height) + var(--era-nav-height) + 1rem);
   }
 }
 
@@ -990,7 +974,8 @@ html:not([data-scope]) .timeline-intro__scope {
   color: var(--d18-muted);
 }
 
-.era-opener__next {
+.era-opener__next,
+.era-opener__back {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
@@ -1000,6 +985,12 @@ html:not([data-scope]) .timeline-intro__scope {
   letter-spacing: 0.06em;
   text-transform: uppercase;
   text-decoration: none;
+}
+
+/* Back to the era band, so the reader can pick another era (it no longer follows the scroll). */
+.era-opener__back {
+  min-width: 44px;
+  justify-content: center;
 }
 
 /* Decorative, always behind the text. */

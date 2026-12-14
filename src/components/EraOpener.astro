@@ -24,7 +24,7 @@ const [startYear, endYear] = era.id.split('-');
   <div class="container era-opener__inner">
     <p class="era-opener__top kicker">
       <span>{ORDINALS[era.number - 1]} fejezet</span>
-      <span aria-hidden="true">Dembinszky utca 18.</span>
+      <a class="era-opener__back" href="#korszakok">Korszakok <Fragment set:html={icon('arrow-up')} /></a>
     </p>
     <div class="era-opener__main">
       <p class="era-opener__range">{startYear} – {endYear}</p>
